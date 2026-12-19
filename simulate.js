@@ -73,22 +73,28 @@ let count=new Date(year,m+1,0).getDate(),day=m===11?19:count
 now=new Date(year,m,day);log=[];ops=[]
 let records='0'+Array.from({length:31},(_,i)=>'11220000333000'[i%14]).join('')
 if(year===2026&&m===11) records=records.slice(0,19)+'2'+records.slice(20);vals['wc_'+year+'_'+m]=records
-assert.deepEqual(invoke('render',[{},0]),[700,700])
+assert.deepEqual(invoke('render',[{},0]),[700,720])
 let digits=log.filter(x=>/^\d+$/.test(x[0]))
 assert.equal(digits.length,count)
-let start=(new Date(year,m,1).getDay()+6)%7,rows=Math.ceil((start+count)/7),step=480/rows
+let start=(new Date(year,m,1).getDay()+6)%7,rows=Math.ceil((start+count)/7),step=600/rows
 sizes.add(rows)
 for(let i=0;i<count;i++){
  let [num,x,y,color]=digits[i],col=(start+i)%7,row=Math.floor((start+i)/7)
- assert.equal(x,62+96*col);assert.equal(y,145+step*(row+.5)-(i+1===day?1:0));assert.equal(num,String(i+1))
- let badge=log.find(v=>v[1]===x&&v[2]===y+29+(i+1===day?1:0))
+ assert.equal(x,50+100*col);assert.equal(y,121+step*(row+.5)-(i+1===day?1:0));assert.equal(num,String(i+1))
+ let badge=log.find(v=>v[1]===x&&v[2]===y+32+(i+1===day?1:0))
  assert.equal(badge?.[0],[undefined,'День','Ніч','Відп.'][Number(records[i+1])])
- assert(ops.some(v=>v[0]==='rect'&&v[1]===x-47&&v[2]===y-step/2+(i+1===day?1:0)&&v[3]===x+47&&v[4]===y+step/2-2+(i+1===day?1:0)))
- assert(y+36<624);n++
+ assert(ops.some(v=>v[0]==='rect'&&v[1]===x-49&&v[2]===y-step/2+(i+1===day?1:0)&&v[3]===x+49&&v[4]===y+step/2-2+(i+1===day?1:0)))
+ assert(y+40<720);n++
 }
-let today=log.filter(x=>x[0]==='circle'&&x[3]===21)
+let today=log.filter(x=>x[0]==='circle'&&x[3]===24)
 assert.equal(today.length,1);assert.equal(today[0][1],digits[day-1][1]);assert.equal(today[0][2]+11,digits[day-1][2])
-assert.equal(ops[0][6],isDark?0xff141318:0xfff4eff4)
+assert.deepEqual(ops[0],['clip',1,0,699,719,34])
+assert(!log.some(v=>v[0]==='Вихідний'||v[0]==='Відпустка'))
+assert(!log.some(v=>v[0]==='День'&&v[1]%100!==50))
+assert.equal(log.filter(v=>typeof v[0]==='string'&&v[0]!=='circle').length,8+count+records.slice(1,count+1).replaceAll('0','').length)
+assert.equal(ops[3][2],ops[1][4])
+assert.equal(ops[3][4],121)
+assert(ops.some(v=>v[0]==='rect'&&v[1]===1&&v[2]===121&&v[3]===99)||start!==0)
 assert.equal(ops[1][6],0xff6750a4)
 
 log=[];ops=[];assert.deepEqual(invoke('render',[{},1]),[192,192]);assert.equal(log[1][0],String(day))

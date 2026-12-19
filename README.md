@@ -2,7 +2,7 @@
 
 Плануйте денні й нічні зміни, позначайте відпустки та перевіряйте, скільки годин відпрацювали за місяць. Застосунок українською мовою працює офлайн на **Android 8.0 і новіших версіях**.
 
-**[Завантажити APK · v1.2](https://github.com/vawtus-web/WorkCalendar-Android/releases/download/v1.2/WorkCalendar-Android-v3.apk)** · [Усі версії](https://github.com/vawtus-web/WorkCalendar-Android/releases) · [Історія змін](CHANGELOG.md) · [SHA-256](SHA256SUMS)
+**[Завантажити APK · v1.3](https://github.com/vawtus-web/WorkCalendar-Android/releases/download/v1.3/WorkCalendar-Android-v4.apk)** · [Усі версії](https://github.com/vawtus-web/WorkCalendar-Android/releases) · [Історія змін](CHANGELOG.md) · [SHA-256](SHA256SUMS)
 
 ![Віджет зі зразком графіка у світлій і темній темах](widget.png)
 
@@ -41,4 +41,4 @@
 | `sign.js` | Пакування й підпис APK за схемою v2 |
 | `verify.js`, `simulate.js` | Перевірка підпису, структури, редагування змін та симуляція віджетів |
 
-Для перевірки завантаженого пакета виконайте `node simulate.js ./WorkCalendar-Android-v3.apk`. Симуляція не охоплює поведінку конкретного лаунчера чи запуск на фізичному пристрої.
+Для перевірки завантаженого пакета виконайте `node simulate.js ./WorkCalendar-Android-v4.apk`. Симуляція не охоплює поведінку конкретного лаунчера чи запуск на фізичному пристрої.

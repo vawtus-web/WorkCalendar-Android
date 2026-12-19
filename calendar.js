@@ -117,24 +117,21 @@ function monthDesign(dark){
  }
  fn(main,'frame'+theme,V,[Can,Paint,C,S],9,16,x=>{
    let {v,init,fp,field,ret}=x,{rect,text,shape}=draw(x,12,13,14)
-   rect(0,0,700,700,46,bg)
-   rect(0,0,700,78,39,primary);rect(0,38,700,78,0,primary)
-   text(15,350,52,37,onPrimary)
-   let dots=[[0,54,126,'День'],[1,193,250,'Ніч'],[3,305,403,'Вихідний'],[2,487,590,'Відпустка']]
-   for(let [idx,x0,x1,caption] of dots){
-     rect(x0,651,x0+24,675,6,palette[idx][2]);rect(x0+3,654,x0+21,672,4,palette[idx][0]);text(caption,x1,671,23,muted)
-   }
-   init(9,Path);shape(14,94,686,624);fp(2,34);field(3,Dir,'CW',Dir)
+
+   init(9,Path);shape(1,0,699,719);fp(2,34);field(3,Dir,'CW',Dir)
    v(Path,'addRoundRect',V,[Rect,F,F,Dir],[9,4,2,2,3])
    v(Can,'clipPath',Z,[Path],[12,9])
-   rect(14,94,686,624,0,lines);rect(14,94,686,144,0,head)
-   ;['ПН','ВТ','СР','ЧТ','ПТ','СБ','НД'].forEach((s,i)=>text(s,62+i*96,128,24,i>=5?danger:headText))
+   rect(0,0,700,72,0,primary)
+   text(15,350,49,37,onPrimary)
+   rect(0,72,700,121,0,head)
+   ;['ПН','ВТ','СР','ЧТ','ПТ','СБ','НД'].forEach((s,i)=>text(s,50+i*100,105,24,i>=5?danger:headText))
+   rect(0,121,700,720,0,lines)
    ret()
  })
  fn(main,'cell'+theme,V,[Can,Paint,I,I,I],9,16,x=>{
    const {v,t,ret,val,str,branch,zero,label,go}=x,{rect,text}=draw(x,11,12,null)
    function halfHeight(fn){
-     for(let half of [40,48,60]){
+     for(let half of [50,60,75]){
        val(9,half);branch(51,15,9,'not'+half);fn(half);go('painted');label('not'+half)
      }
      label('painted')
@@ -143,24 +140,24 @@ function monthDesign(dark){
    for(let j=0;j<4;j++){val(9,49+j);branch(51,14,9,'skip'+j);val(10,palette[j][0]);go('fill');label('skip'+j)}
    label('fill');v(Paint,'setColor',V,[I],[12,10])
    halfHeight(h=>{
-     draw(x,11,12,null).shape(-47,1-h,47,h-1);x.fp(2,0);v(Can,'drawRoundRect',V,[Rect,F,F,Paint],[11,4,2,2,12])
+     draw(x,11,12,null).shape(-49,1-h,49,h-1);x.fp(2,0);v(Can,'drawRoundRect',V,[Rect,F,F,Paint],[11,4,2,2,12])
    })
    t(S,'valueOf',S,[I],[13],10)
    for(let j=0;j<4;j++){
      val(9,49+j);branch(51,14,9,'else'+j)
-     if(j<3)text(['День','Ніч','Відп.'][j],0,30,21,palette[j][1])
+     if(j<3)text(['День','Ніч','Відп.'][j],0,33,22,palette[j][1])
      zero(13,'end');text(10,0,1,31,palette[j][1]);go('end');label('else'+j)
    }
    zero(13,'end');text(10,0,1,31,fg);label('end');ret()
  })
  fn(main,'today'+theme,V,[Can,Paint,C,I,I],9,16,x=>{
    const {t,val,branch,go,label,ret}=x,{rect,circle,text}=draw(x,11,12,13)
-   for(let h of [40,48,60]){
+   for(let h of [50,60,75]){
      val(10,h);branch(51,15,10,'skip'+h)
-     rect(-48,-h,48,-h+4,0,edge);rect(-48,h-4,48,h,0,edge)
-     rect(-48,4-h,-44,h-4,0,edge);rect(44,4-h,48,h-4,0,edge);go('center');label('skip'+h)
+     rect(-50,-h,50,-h+4,0,edge);rect(-50,h-4,50,h,0,edge)
+     rect(-50,4-h,-46,h-4,0,edge);rect(46,4-h,50,h-4,0,edge);go('center');label('skip'+h)
    }
-   label('center');circle(0,-11,21,primary);t(S,'valueOf',S,[I],[14],10);text(10,0,0,30,onPrimary);ret()
+   label('center');circle(0,-11,24,primary);t(S,'valueOf',S,[I],[14],10);text(10,0,0,30,onPrimary);ret()
  })
 }
 monthDesign(false);monthDesign(true)
@@ -169,14 +166,14 @@ monthDesign(false);monthDesign(true)
 function roundedEdge(dark){
  const title=dark?'Dark':'Light',style=A('graphics/Paint$Style')
  fn(main,'corner'+title,V,[Can,Paint,C,I,I],9,16,({v,field,fp,str,val,use,go,label,branch,ret,add})=>{
- for(let [h,start] of [[40,35],[48,28],[60,21]]){
+ for(let [h,start] of [[50,35],[60,28],[75,21]]){
    val(0,h);branch(51,15,0,'n'+h)
-   fp(5,h-34);fp(6,h);val(7,start);go('side');label('n'+h)
+   fp(5,h-35);fp(6,h-1);val(7,start);go('side');label('n'+h)
  }
  ret()
  label('side');branch(51,14,7,'right')
- fp(0,-48);fp(1,-14);fp(2,-14);go('arc')
- label('right');add(7,7,6);branch(51,14,7,'done');fp(0,14);fp(1,48);fp(2,14)
+ fp(0,-49);fp(1,-15);fp(2,-15);go('arc')
+ label('right');add(7,7,6);branch(51,14,7,'done');fp(0,15);fp(1,49);fp(2,15)
  label('arc')
  v(Can,'clipRect',Z,[F,F,F,F],[11,0,5,1,6])
  str(3,dark?'wc_highlight':'wc_primary');val(4,dark?0xffbeb4d8:0xff6750a4);use('tint',I,[C,S,I],[13,3,4],3)
@@ -192,7 +189,7 @@ roundedEdge(false);roundedEdge(true)
 const months='Січень Лютий Березень Квітень Травень Червень Липень Серпень Вересень Жовтень Листопад Грудень'.split(' ')
 fn(main,'renderLight',Bmp,[C,I],9,16,x=>{
 let {v,t,init,field,str,val,fp,ret,zero,go,label,branch,add,emit,conv,use,prefs}=x
-val(0,700);val(1,700);zero(15,'size');val(0,192);val(1,192);label('size')
+val(0,700);val(1,720);zero(15,'size');val(0,192);val(1,192);label('size')
 field(2,Cfg,'ARGB_8888',Cfg);t(Bmp,'createBitmap',Bmp,[I,I,Cfg],[0,1,2],13);init(0,Can,[Bmp],[13]);val(2,1);init(1,Paint,[I],[2])
 field(2,Align,'CENTER',Align);v(Paint,'setTextAlign',V,[Align],[1,2]);val(2,1);v(Paint,'setFakeBoldText',V,[Z],[1,2])
 t(Cal,'getInstance',Cal,[],[],2);val(10,5);v(Cal,'get',I,[I],[2,10],3);val(10,2);v(Cal,'get',I,[I],[2,10],4)
@@ -218,16 +215,16 @@ add(5,5,5);emit(0xdc|5<<8,5|7<<8);val(7,1)
 emit(0x90|15<<8,5|4<<8)
 val(10,35);branch(52,10,15,'six')
 val(10,28);branch(52,10,15,'five')
-val(15,60);go('day')
-label('six');val(15,40);go('day')
-label('five');val(15,48)
+val(15,75);go('day')
+label('six');val(15,50);go('day')
+label('five');val(15,60)
 label('day');emit(0xdc|8<<8,5|7<<8);emit(0xdb|9<<8,5|7<<8)
 v(S,'charAt','C',[I],[6,7],10)
 val(11,48);branch(51,10,11,'shifted')
 val(11,5);branch(52,8,11,'shifted');val(10,52)
 label('shifted')
-emit(0xda|8<<8,8|96<<8);add(8,8,62)
-emit(0xda|9<<8,9|2<<8);add(9,9,1);emit(0x92|9<<8,9|15<<8);add(9,9,72);add(9,9,72);conv(8,8);conv(9,9)
+emit(0xda|8<<8,8|100<<8);add(8,8,50)
+emit(0xda|9<<8,9|2<<8);add(9,9,1);emit(0x92|9<<8,9|15<<8);add(9,9,120);conv(8,8);conv(9,9)
 v(Can,'save',I,[],[0]);v(Can,'translate',V,[F,F],[0,8,9])
 branch(51,7,3,'other')
 val(11,0);use('cellLight',V,[Can,Paint,I,I,I],[0,1,11,10,15])
@@ -238,7 +235,7 @@ ret(13)})
 const monthsDark='Січень Лютий Березень Квітень Травень Червень Липень Серпень Вересень Жовтень Листопад Грудень'.split(' ')
 fn(main,'renderDark',Bmp,[C,I],9,16,x=>{
 let {v,t,init,field,str,val,fp,ret,zero,go,label,branch,add,emit,conv,use,prefs}=x
-val(0,700);val(1,700);zero(15,'size');val(0,192);val(1,192);label('size')
+val(0,700);val(1,720);zero(15,'size');val(0,192);val(1,192);label('size')
 field(2,Cfg,'ARGB_8888',Cfg);t(Bmp,'createBitmap',Bmp,[I,I,Cfg],[0,1,2],13);init(0,Can,[Bmp],[13]);val(2,1);init(1,Paint,[I],[2])
 field(2,Align,'CENTER',Align);v(Paint,'setTextAlign',V,[Align],[1,2]);val(2,1);v(Paint,'setFakeBoldText',V,[Z],[1,2])
 t(Cal,'getInstance',Cal,[],[],2);val(10,5);v(Cal,'get',I,[I],[2,10],3);val(10,2);v(Cal,'get',I,[I],[2,10],4)
@@ -264,16 +261,16 @@ add(5,5,5);emit(0xdc|5<<8,5|7<<8);val(7,1)
 emit(0x90|15<<8,5|4<<8)
 val(10,35);branch(52,10,15,'six')
 val(10,28);branch(52,10,15,'five')
-val(15,60);go('day')
-label('six');val(15,40);go('day')
-label('five');val(15,48)
+val(15,75);go('day')
+label('six');val(15,50);go('day')
+label('five');val(15,60)
 label('day');emit(0xdc|8<<8,5|7<<8);emit(0xdb|9<<8,5|7<<8)
 v(S,'charAt','C',[I],[6,7],10)
 val(11,48);branch(51,10,11,'shifted')
 val(11,5);branch(52,8,11,'shifted');val(10,52)
 label('shifted')
-emit(0xda|8<<8,8|96<<8);add(8,8,62)
-emit(0xda|9<<8,9|2<<8);add(9,9,1);emit(0x92|9<<8,9|15<<8);add(9,9,72);add(9,9,72);conv(8,8);conv(9,9)
+emit(0xda|8<<8,8|100<<8);add(8,8,50)
+emit(0xda|9<<8,9|2<<8);add(9,9,1);emit(0x92|9<<8,9|15<<8);add(9,9,120);conv(8,8);conv(9,9)
 v(Can,'save',I,[],[0]);v(Can,'translate',V,[F,F],[0,8,9])
 branch(51,7,3,'other')
 val(11,0);use('cellDark',V,[Can,Paint,I,I,I],[0,1,11,10,15])
