@@ -5,7 +5,9 @@ let loc=meth[n],r=Array(h(d,loc)-args.length).fill(null).concat(args),pc=loc+16,
 while(--limit){
 let start=pc,w=h(d,pc),op=w&255,k=w>>8,a=k&15,b=k>>4;pc+=2
 function read(){let x=h(d,pc);pc+=2;return x}
-if(op===7)r[a]=r[b]
+if(op===82){read();r[a]=r[b].uiMode}
+else if(op===221){let y=read();r[k]=r[y&255]&(y>>8)}
+else if(op===7)r[a]=r[b]
 else if(op===14)return
 else if(op===17)return r[k]
 else if(op===19)r[k]=read()<<16>>16
@@ -41,7 +43,9 @@ case 'drawText':log.push([p,fl(q)+pos[0],fl(s)+pos[1],t.color]);break
 case 'drawCircle':log.push(['circle',...pos,fl(s),t.color]);break
 case 'translate':pos=[fl(p),fl(q)];break
 case 'restore':pos=[0,0];break
-case 'cell':invoke(name,arr);break
+case 'cell':case 'cellDark':case 'systemMode':case 'renderLight':case 'renderDark':res=invoke(name,arr);break
+case 'equals':res=Number(o===p);break
+case 'getResources':case 'getConfiguration':res={uiMode:vals.night?0x21:0x11};break
 case '<init>':if(c.includes('ComponentName'))o.day=+q.split('.Date')[1];break
 case 'getComponentEnabledSetting':res=active[p.day]||0;break
 case 'setComponentEnabledSetting':active[p.day]=q;break
@@ -53,6 +57,8 @@ else throw Error('op '+op+' at '+start)
 }
 throw Error('loop')
 }
+for(let opt of ['auto','dark','light'])for(let night of [true,false]){
+vals.night=night;vals.wc_appearance=opt;let isDark=opt==='dark'||(opt==='auto'&&night)
 let cnt=0,six=0
 for(let year=2024;year<=2032;year++)for(let m=0;m<12;m++){
 let count=new Date(year,m+1,0).getDate(),day=m===11?19:count
@@ -66,8 +72,10 @@ assert.equal(x,62+col*96);assert.equal(y,168+row*80);assert.equal(n,''+(i+1));cn
 if(row===5)six++
 let rings=log.filter(x=>x[0]==='circle'&&x[3]===39)
 assert.equal(rings.length,1);assert.equal(rings[0][1],digits[day-1][1]);assert.equal(rings[0][2]+11,digits[day-1][2])
-if(year===2026&&m===11){assert.deepEqual(log.filter(x=>x[0]==='circle'&&x[3]===30).map(x=>x[4]),[0xff197246,0xff3449ab,0xff087b87]);console.log('December',log[0],digits[18],rings)}
+if(year===2026&&m===11){assert.deepEqual(log.filter(x=>x[0]==='circle'&&x[3]===30).map(x=>x[4]),isDark?[0xff226d4a,0xff4056ac,0xff006e7a]:[0xff197246,0xff3449ab,0xff087b87]);console.log('December',log[0],digits[18],rings)}
 log=[];assert.deepEqual(invoke('render',[{},1]),[192,192]);assert.equal(log[1][0],String(day))
 invoke('refresh',[{}]);assert.deepEqual(Object.keys(active).filter(k=>active[k]===1),[String(day)])
 }
 console.log('DEX simulation passed',cnt,'dates',six,'six-week layouts')
+
+}

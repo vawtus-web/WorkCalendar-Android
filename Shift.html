@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#6750A4">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Календар змін</title>
 <style>
@@ -436,6 +436,59 @@ html,body{height:100%;overflow:hidden} #screen{position:absolute;top:0;left:0;ri
 .nav-bottom{max-width:520px}
 #iosDialog section{max-height:92vh;overflow:auto;max-width:480px}
 #iosDialog textarea{max-height:36vh}
+body.appearance-dark {
+  color-scheme:dark;
+  --surface:#212027;--surface-2:#141318;--surface-variant:#34313e;--text:#f2eef8;--muted:#c5bfd0;--outline:#7d748b;--shadow:#0005;
+  --day-bg:#123a2a;--day-border:#74dba0;--day-text:#a4f4c5;--night-bg:#242d55;--night-border:#9daeff;--night-text:#c6d1ff;
+  --weekend-bg:#392c21;--vac-bg:#0f383c;--vac-border:#61dce1;--vac-text:#97f6f6;--danger:#ffafa6;
+}
+.appearance-dark .stat-card.money .stat-value{color:#ffb477}
+.appearance-dark .stat-card.money{border-color:#ffb477}
+.appearance-dark .nav-item.active,.appearance-dark .summary-row span:last-child,.appearance-dark .stat-card:not(.day):not(.night):not(.money):not(.vac) .stat-value{color:var(--accent)}
+.appearance-dark .day-cell.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.appearance-dark .shift-option:not(.selected),#iosDialog button{color:var(--text)}
+#iosDialog button{border:0;border-radius:14px;background:var(--surface-variant)}
+.theme-pick{display:flex;padding:4px;background:var(--surface-variant);border-radius:16px}
+.theme-pick button{flex:1;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:650;padding:12px 0;border-radius:13px}
+.theme-pick button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+#calculatorView{height:100%;padding:0;position:relative;overflow:hidden;touch-action:pan-x;user-select:none}
+#calculatorView.active{display:flex;flex-direction:column}
+#calculatorView .panel{flex:1;min-height:0;display:flex;flex-direction:column;border:none;box-shadow:none;background:none;border-radius:0;margin:0;padding:0 16px 12px;overflow:hidden}
+.calc-area{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;padding:8px 5px 14px}
+.calc-toolbar{display:flex;flex-shrink:0;align-items:center;justify-content:flex-start}
+.history-open,.history-close,.history-clear{border:0;background:transparent;color:var(--muted);padding:10px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;border-radius:20px}
+.history-open:active,.history-close:active,.history-clear:active,.history-item:active{background:var(--surface-variant)}
+.calc-output{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;font-variant-numeric:tabular-nums}
+#calcDisplay,#calcPreview{display:block;min-height:0;flex:0 1 auto;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;word-break:break-all;padding:0;background:none;border:0;border-radius:0;line-height:1.16;letter-spacing:-.035em}
+#calcDisplay{font-size:52px;font-size:clamp(38px,13vw,68px);font-weight:500;color:var(--text)}
+#calcDisplay.long{font-size:34px}
+#calcPreview{font-size:25px;color:var(--muted);font-weight:450;margin-top:8px;max-height:40%}
+#calcPreview:empty{display:none}
+#calculatorView .calc-grid{flex:0 0 56%;max-height:440px;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:9px;margin:0}
+#calculatorView .calc-key{width:100%;height:100%;min-height:0;margin:0;border-radius:40px;font-size:26px;font-weight:550;padding:0;transition:transform .09s}
+.calc-key:active{transform:scale(.93);filter:brightness(.88)}
+#calculatorView .calc-key:not(.operator):not(.equals):not(.danger){background:var(--surface)}
+#calculatorView .calc-key.danger{background:#ffdad6;color:#851918}
+.appearance-dark #calculatorView .calc-key.danger{background:#592929;color:#ffbbb1}
+#calculatorView .calc-key.equals,.btn-confirm,.day-cell.today .day-num{color:var(--on-primary)!important}
+#historyPanel{position:absolute;inset:0;top:0;bottom:0;left:0;right:0;z-index:2;display:flex;flex-direction:column;background:var(--surface-2);padding:0 16px 6px;transform:translateY(100%);transition:transform .22s ease,visibility .22s;visibility:hidden;touch-action:pan-y}
+#historyPanel.open{visibility:visible;transform:translateY(0)}
+#calculatorView.with-history{touch-action:auto}
+.history-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 0 10px;position:relative;touch-action:none}
+.history-head:before{content:'';position:absolute;top:7px;left:calc(50% - 18px);height:4px;width:36px;border-radius:8px;background:var(--outline)}
+.history-head strong{font-size:20px;flex:1;margin-left:6px}
+.history-clear{color:var(--danger)}
+#historyList{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.history-item{display:block;width:100%;text-align:right;padding:16px 6px;border:0;border-bottom:1px solid var(--surface-variant);background:transparent;color:var(--muted);font-size:18px;overflow-wrap:anywhere;word-break:break-all}
+.history-item b{display:block;color:var(--text);margin-top:5px;font-size:28px;font-weight:550}
+.history-empty{padding:22vh 0;text-align:center;color:var(--muted)}
+@media(max-height:560px){#calculatorView .calc-grid{gap:5px;flex-basis:61%}#calculatorView .calc-key{font-size:20px}#calcDisplay,#calcDisplay.long{font-size:32px}#calcPreview{font-size:18px;margin-top:3px}.calc-area{padding:3px 0 6px}.history-open{padding:5px}}
+@media(orientation:landscape) and (max-height:510px){#calculatorView .panel{flex-direction:row;padding:6px 8px;gap:10px}#calculatorView .calc-grid{flex-basis:53%}.calc-area{min-width:0}#screen,.nav-bottom{max-width:none}.nav-bottom{height:48px}#screen{bottom:48px}}
+@media(prefers-reduced-motion:reduce){#historyPanel{transition:none}}
+
+#calcPrevious{font-size:22px;color:var(--muted);flex:0 1 auto;min-height:0;overflow:auto;word-break:break-all}
+#historyClear[hidden]{display:none}
+#calcPrevious:not(:empty){padding-bottom:6px}
 </style>
 </head>
 <body class="theme-system appearance-light">
@@ -447,9 +500,11 @@ html,body{height:100%;overflow:hidden} #screen{position:absolute;top:0;left:0;ri
 
 <main id="calculatorView" class="view">
   <section class="panel">
-    <h2 data-i18n="calculator">Калькулятор</h2>
-    <div class="calc-display" id="calcDisplay">0</div>
-    <div class="calc-grid">
+    
+<div class="calc-area">
+  <div class="calc-toolbar"><button class="history-open" onclick="openHistory()" aria-controls="historyPanel" title="Проведіть угору для історії"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5M3.5 9a9 9 0 1 1 0 6M12 7v5l3 2"/></svg>Історія</button></div>
+  <div class="calc-output"><div id="calcPrevious"></div><div id="calcDisplay" class="calc-display" aria-live="polite">0</div><div id="calcPreview"></div></div>
+</div><div class="calc-grid">
       <button class="calc-key danger" onclick="calcClear()">C</button>
       <button class="calc-key operator" onclick="calcBackspace()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><line x1="13" y1="9.5" x2="18" y2="14.5"/><line x1="18" y1="9.5" x2="13" y2="14.5"/></svg></button>
       <button class="calc-key operator" onclick="calcInput('%')">%</button>
@@ -472,8 +527,10 @@ html,body{height:100%;overflow:hidden} #screen{position:absolute;top:0;left:0;ri
       <button class="calc-key equals" onclick="calcEquals()">=</button>
     </div>
   </section>
-</main>
-
+<section id="historyPanel" aria-hidden="true" aria-label="Історія обчислень">
+ <div class="history-head"><button class="history-close" aria-label="Закрити" onclick="closeHistory()"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M5 9l7 7 7-7"/></svg></button><strong>Історія</strong><button class="history-clear" id="historyClear" onclick="clearHistory()">Очистити</button></div>
+ <div id="historyList"></div>
+</section></main>
 <main id="calendarView" class="view active">
   <section class="calendar-card">
     <div class="weekdays-header" id="weekdaysHeader"></div>
@@ -524,6 +581,13 @@ html,body{height:100%;overflow:hidden} #screen{position:absolute;top:0;left:0;ri
 <main id="settingsView" class="view">
   <section class="panel">
     <h2>Налаштування</h2>
+<div class="setting-row">
+<label id="themeLabel">Оформлення</label>
+<div class="theme-pick" role="group" aria-labelledby="themeLabel">
+<button data-mode="light" onclick="selectAppearance('light')">Світлий</button>
+<button data-mode="dark" onclick="selectAppearance('dark')">Темний</button>
+<button data-mode="auto" onclick="selectAppearance('auto')">Авто</button>
+</div></div>
     <div class="setting-row">
       <label for="themeRInput">Колір теми (RGB)</label>
       <div class="rgb-grid">
@@ -685,7 +749,7 @@ var settings = {
     themeR: 103,
     themeG: 80,
     themeB: 164,
-    appearance: 'light',
+    appearance: 'auto',
     dayHours: 8,
     nightHours: 12,
     dayRate: 100,
@@ -734,7 +798,7 @@ function loadSettings() {
     }
     catch (_a) { }
     settings.lang = 'uk';
-    settings.appearance = 'light';
+    if(['light','dark','auto'].indexOf(settings.appearance)<0) settings.appearance='auto';
     document.getElementById('themeRInput').value = settings.themeR;
     document.getElementById('themeGInput').value = settings.themeG;
     document.getElementById('themeBInput').value = settings.themeB;
@@ -749,7 +813,7 @@ function saveSettings() {
     settings.themeR = clampRgb(numberValue('themeRInput', 103));
     settings.themeG = clampRgb(numberValue('themeGInput', 80));
     settings.themeB = clampRgb(numberValue('themeBInput', 164));
-    settings.appearance = 'light';
+    
     settings.dayHours = numberValue('dayHoursInput', 8);
     settings.nightHours = numberValue('nightHoursInput', 12);
     settings.dayRate = numberValue('dayRateInput', 100);
@@ -768,20 +832,58 @@ function numberValue(id, fallback) {
 function clampRgb(value) {
     return Math.max(0, Math.min(255, Math.round(value)));
 }
-function applyTheme() {
-    document.body.className = 'appearance-light';
-    var r = clampRgb(settings.themeR);
-    var g = clampRgb(settings.themeG);
-    var b = clampRgb(settings.themeB);
-    var primary = "rgb(".concat(r, ", ").concat(g, ", ").concat(b, ")");
-    var container = "rgb(".concat(mixChannel(r, 255, 0.78), ", ").concat(mixChannel(g, 255, 0.78), ", ").concat(mixChannel(b, 255, 0.78), ")");
-    var onContainer = "rgb(".concat(mixChannel(r, 0, 0.72), ", ").concat(mixChannel(g, 0, 0.72), ", ").concat(mixChannel(b, 0, 0.72), ")");
-    document.body.style.setProperty('--primary', primary);
-    document.body.style.setProperty('--primary-container', container);
-    document.body.style.setProperty('--on-primary-container', onContainer);
-    var themeColor = primary;
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', themeColor || '#6750A4');
+var cachedAppearance='';
+function systemDark(){
+    if(location.protocol==='file:' && location.pathname==='/android_asset/Shift.html'){
+        var answer=window.prompt('wc_system','');
+        if(answer==='dark'||answer==='light')return answer==='dark';
+    }
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
 }
+function selectAppearance(mode){
+    settings.appearance=mode;
+    calendarStore.setItem(settingsKey(),JSON.stringify(settings));
+    applyTheme();syncAndroidSettings();
+}
+function syncAndroidSettings(){
+    var mode=settings.appearance;
+    if(cachedAppearance===mode)return;
+    cachedAppearance=mode;
+    window.prompt('wc_appearance',mode);window.prompt('wc_refresh','1');
+}
+function applyTheme(){
+    var dark=settings.appearance==='dark' || (settings.appearance==='auto' && systemDark());
+    var bg=dark?'#141318':'#F4EFF4';
+    document.body.className=dark?'appearance-dark':'appearance-light';
+    document.documentElement.style.colorScheme=dark?'dark':'light';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content',bg);
+    var channels=[settings.themeR,settings.themeG,settings.themeB].map(clampRgb);
+    function mix(target,f){return 'rgb('+channels.map(function(v){return mixChannel(v,target,f)}).join(',')+')'}
+    var st=document.body.style;
+    st.setProperty('--primary',mix(0,0));
+    st.setProperty('--accent',mix(255,dark ? .57 : 0));
+    st.setProperty('--primary-container',dark?mix(0,.36):mix(255,.78));
+    st.setProperty('--on-primary-container',dark?mix(255,.86):mix(0,.72));
+    var lum=channels.map(function(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});
+    var bright=.2126*lum[0]+.7152*lum[1]+.0722*lum[2]>.179;
+    st.setProperty('--on-primary',bright?'#09090a':'#fff');
+    document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===settings.appearance))})
+}
+function refreshAppearance(){
+    if(settings.appearance!=='auto'||document.hidden)return;
+    if(systemDark()!==document.body.classList.contains('appearance-dark')){applyTheme();window.prompt('wc_refresh','1')}
+}
+function setupAppearance(){
+    window.addEventListener('focus',refreshAppearance);
+    document.addEventListener('visibilitychange',refreshAppearance);
+    if(window.matchMedia){
+        var mm=window.matchMedia('(prefers-color-scheme: dark)');
+        if(mm.addEventListener)mm.addEventListener('change',refreshAppearance);
+        else if(mm.addListener)mm.addListener(refreshAppearance);
+    }
+    window.addEventListener('androidtheme',refreshAppearance);
+}
+
 function mixChannel(base, target, amount) {
     return Math.round(base * (1 - amount) + target * amount);
 }
@@ -799,7 +901,7 @@ function applyLanguage() {
     document.querySelector('[data-tab="calendar"] .nav-text').textContent = tr('calendar');
     document.querySelector('[data-tab="stats"] .nav-text').textContent = tr('stats');
     document.querySelector('[data-tab="settings"] .nav-text').textContent = tr('settings');
-    document.querySelector('#calculatorView h2').textContent = tr('calculator');
+    
     document.querySelector('#settingsView h2').textContent = tr('settings');
     document.querySelectorAll('#statsView .stat-label')[0].textContent = tr('totalShifts');
     document.querySelectorAll('#statsView .stat-label')[1].textContent = tr('dayShifts');
@@ -942,7 +1044,7 @@ function syncAndroidWidgets(){
     sendMonth(storageKey(curYear,curMonth),workData);
     window.prompt('wc_refresh','1');
 }
-function syncAndroidSettings(){}
+
 function restoreWidgets(){
     var data=collectAllData();
     Object.keys(data).forEach(function(k){
@@ -964,58 +1066,144 @@ function updateStats() {
     document.getElementById('statHours').textContent = "".concat(s.totalHours, " ").concat(tr('hoursUnit'));
     document.getElementById('statRates').textContent = "".concat(settings.dayRate, " / ").concat(settings.nightRate, " \u20B4");
 }
-var calcExpression = '';
-function updateCalcDisplay(value) {
-    if (value === void 0) { value = null; }
-    document.getElementById('calcDisplay').textContent = value !== null && value !== void 0 ? value : (calcExpression || '0');
+var calcExpression='',calcSolved=false,calcPrevious='',calcHistory=[],historyPending=false;
+try{
+    var storedHistory=JSON.parse(localStorage.getItem('calculator_v2')||'[]');
+    if(Array.isArray(storedHistory))calcHistory=storedHistory.filter(function(row){
+        return row && typeof row.e==='string' && typeof row.r==='string' && row.e.length<=300 && /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/.test(row.r);
+    }).slice(0,100);
+}catch(e){}
+function rememberHistory(){
+    try{localStorage.setItem('calculator_v2',JSON.stringify(calcHistory))}catch(e){}
 }
-function calcInput(value) {
-    var last = calcExpression.slice(-1);
-    if ('+-*/%'.includes(value) && (!calcExpression || '+-*/%'.includes(last))) {
-        calcExpression = calcExpression.slice(0, -1) + value;
+function byId(id){return document.getElementById(id)}
+function pretty(s){return s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−').replace(/\./g,',')}
+function calculate(s){
+    var i=0;
+    function number(){
+        var m=s.slice(i).match(/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/);
+        if(!m)throw Error('expression');
+        i+=m[0].length;return Number(m[0]);
     }
-    else if (value === '.' && calcExpression.split(/[+\-*/%]/).pop().includes('.')) {
-        return;
+    function product(){
+        var v=number();
+        while(i<s.length && /[*\/%]/.test(s[i])){
+            var op=s[i++],right=number();
+            if(!right && op!=='*')throw Error('zero');
+            v=op==='*'?v*right:op==='/'?v/right:v%right;
+        }
+        return v;
     }
-    else {
-        calcExpression += value;
+    var value=product();
+    while(i<s.length){
+        var op=s[i++];if(op!=='+' && op!=='-')throw Error('expression');
+        var val=product();value=op==='+'?value+val:value-val;
     }
-    updateCalcDisplay();
+    if(!Number.isFinite(value))throw Error('range');
+    return String(Math.abs(value)<1e12?Number(value.toFixed(8)):Number(value.toPrecision(15)));
 }
-function calcClear() {
-    calcExpression = '';
-    updateCalcDisplay();
-}
-function calcBackspace() {
-    calcExpression = calcExpression.slice(0, -1);
-    updateCalcDisplay();
-}
-function calcToggleSign() {
-    if (!calcExpression)
-        return;
-    var match = calcExpression.match(/(.*?)(-?\d+(?:\.\d+)?)$/);
-    if (!match)
-        return;
-    var prefix = match[1];
-    var number = match[2];
-    calcExpression = prefix + (number.startsWith('-') ? number.slice(1) : "-".concat(number));
-    updateCalcDisplay();
-}
-function calcEquals() {
-    if (!calcExpression)
-        return;
-    try {
-        if (!/^[0-9+\-*/%. ]+$/.test(calcExpression))
-            throw new Error('Invalid expression');
-        var result = Function("\"use strict\"; return (".concat(calcExpression, ")"))();
-        calcExpression = Number.isFinite(result) ? String(Math.round(result * 100000000) / 100000000) : '';
-        updateCalcDisplay(calcExpression || '0');
+function updateCalcDisplay(msg){
+    var display=byId('calcDisplay'),preview=byId('calcPreview'),s=calcExpression;
+    var value=pretty(s||'0'),hint='';
+    if(!calcSolved && /[+*/%]|.-/.test(s)){
+        try{hint='= '+pretty(calculate(s))}catch(e){}
     }
-    catch (_a) {
-        calcExpression = '';
-        updateCalcDisplay('Error');
-    }
+    display.textContent=value;
+    display.classList.toggle('long',value.length>10);
+    preview.textContent=msg||hint;
+    byId('calcPrevious').textContent=calcSolved?pretty(calcPrevious)+' =':'';
+    display.scrollTop=display.scrollHeight;
 }
+function calcInput(value){
+    var operator=/^[+\-*\/%]$/.test(value);
+    if(calcSolved && !operator)calcExpression='';
+    calcSolved=false;
+    var s=calcExpression;
+    if(s.length>=280)return;
+    if(operator){
+        if(!s||s==='-'){if(value==='-')s='-'}
+        else if(/[+*/%-]$/.test(s))s=s.replace(/[+\-*/%]-?$/,value);
+        else s+=value;
+    }else{
+        var part=s.split(/[+\-*\/%]/).pop();
+        if(value==='.'){
+            if(part.indexOf('.')>=0)return;
+            if(!part)s+='0';
+        }else if(part==='0')s=s.slice(0,-1);
+        s+=value;
+    }
+    calcExpression=s;updateCalcDisplay();
+}
+function calcClear(){calcExpression='';calcSolved=false;updateCalcDisplay()}
+function calcBackspace(){calcExpression=calcExpression.slice(0,-1);calcSolved=false;updateCalcDisplay()}
+function calcToggleSign(){
+    var s=calcExpression,m=s.match(/(\d+\.?\d*(?:e[+-]?\d+)?)$/);
+    if(!m)return;
+    var prefix=s.slice(0,m.index);
+    if(prefix.endsWith('-')){
+        prefix=prefix.slice(0,-1);
+        if(prefix && !/[+\-*/%]$/.test(prefix))prefix+='+';
+    }else if(prefix.endsWith('+'))prefix=prefix.slice(0,-1)+'-';
+    else prefix+='-';
+    calcExpression=prefix+m[0];calcSolved=false;updateCalcDisplay()
+}
+function calcEquals(){
+    if(!calcExpression || calcSolved)return;
+    var result;
+    try{result=calculate(calcExpression)}catch(e){updateCalcDisplay(e.message==='zero'?'На нуль ділити не можна':'Перевірте вираз');return}
+    calcPrevious=calcExpression;
+    calcHistory.unshift({e:calcPrevious,r:result});
+    if(calcHistory.length>100)calcHistory.pop();
+    rememberHistory();calcExpression=result;calcSolved=true;updateCalcDisplay()
+}
+function openHistory(){
+    var list=byId('historyList');
+    list.textContent='';historyPending=false;
+    byId('historyClear').textContent='Очистити';
+    byId('historyClear').hidden=!calcHistory.length;
+    if(!calcHistory.length){
+        var p=document.createElement('p');p.className='history-empty';p.textContent='Історія обчислень порожня';list.appendChild(p)
+    }
+    calcHistory.forEach(function(row){
+        var btn=document.createElement('button'),r=document.createElement('b');
+        btn.className='history-item';btn.textContent=pretty(row.e);r.textContent='= '+pretty(row.r);btn.appendChild(r);
+        btn.onclick=function(){calcPrevious=row.e;calcExpression=row.r;calcSolved=true;closeHistory();updateCalcDisplay()};
+        list.appendChild(btn)
+    });
+    byId('historyPanel').classList.add('open');byId('historyPanel').setAttribute('aria-hidden','false');
+    byId('calculatorView').classList.add('with-history');list.scrollTop=0
+}
+function clearHistory(){
+    if(!historyPending){historyPending=true;byId('historyClear').textContent='Підтвердити';return}
+    calcHistory=[];rememberHistory();openHistory()
+}
+function closeHistory(){
+    byId('historyPanel').classList.remove('open');byId('historyPanel').setAttribute('aria-hidden','true');
+    byId('calculatorView').classList.remove('with-history');historyPending=false
+}
+function setupCalculator(){
+    var area=byId('calculatorView'),panel=byId('historyPanel'),gesture=null,ignoreClick=0;
+    area.addEventListener('touchstart',function(ev){
+        gesture=null;if(ev.touches.length!==1)return;
+        var t=ev.touches[0],opened=panel.classList.contains('open');
+        if(opened && byId('historyList').scrollTop>0 && !ev.target.closest('.history-head'))return;
+        gesture={x:t.clientX,y:t.clientY,open:opened};
+    },{passive:true});
+    area.addEventListener('touchcancel',function(){gesture=null});
+    area.addEventListener('touchend',function(ev){
+        if(!gesture || !ev.changedTouches.length)return;
+        var g=gesture,t=ev.changedTouches[0],dy=t.clientY-g.y,dx=t.clientX-g.x;gesture=null;
+        if(Math.abs(dy)<48 || Math.abs(dy)<Math.abs(dx)*1.25)return;
+        if((!g.open && dy<0)||(g.open && dy>0)){
+            if(ev.cancelable)ev.preventDefault();
+            ignoreClick=Date.now()+300;
+            if(g.open)closeHistory();else openHistory()
+        }
+    },{passive:false});
+    area.addEventListener('click',function(ev){if(Date.now()<ignoreClick){ev.stopImmediatePropagation();ev.preventDefault()}},true);
+    updateCalcDisplay()
+}
+
 function updateShiftHints() {
     document.getElementById('dayShiftHint').textContent = "".concat(settings.dayHours, " ").concat(tr('hoursUnit'));
     document.getElementById('nightShiftHint').textContent = "".concat(settings.nightHours, " ").concat(tr('hoursUnit'));
@@ -1193,10 +1381,11 @@ function importAllData() {
         loadSettings();
         applyLanguage();
         renderCalendar();
-        restoreWidgets();showToast('Імпортовано записів: ' + n);
+        syncAndroidSettings();restoreWidgets();showToast('Імпортовано записів: ' + n);
     });
 }
 function showTab(tab) {
+    closeHistory();byId('screen').scrollTop=0;
     document.querySelectorAll('.view').forEach(function (view) { return view.classList.remove('active'); });
     document.getElementById("".concat(tab, "View")).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(function (item) { return item.classList.toggle('active', item.dataset.tab === tab); });
@@ -1215,7 +1404,7 @@ applyLanguage();
 renderCalendar();
 syncAndroidSettings();
 restoreWidgets();
-var previousDate=new Date();
+setupAppearance();setupCalculator();var previousDate=new Date();
 function checkDay(){
     var next=new Date();
     if(next.toDateString()===previousDate.toDateString()) return;

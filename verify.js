@@ -26,7 +26,7 @@ assert(!stack.length);if(name==='AndroidManifest.xml'){let al=tags.filter(t=>t.t
 const src=files['assets/Shift.html'].toString().split('<script>')[1].split('</script>')[0]
 let vals={},cache={},ctx={NodeList:Array,localStorage:{getItem:k=>cache[k],setItem:(k,v)=>cache[k]=v},window:{prompt:(k,v)=>vals[k]=v}}
 vm.createContext(ctx);vm.runInContext(src.slice(0,src.lastIndexOf('\nloadSettings();')),ctx)
-Object.assign(ctx,{renderCalendar:()=>ctx.loadData(),closeModalDirect:()=>{},showToast:()=>{},loadSettings:()=>{},applyLanguage:()=>{},curYear:2026,curMonth:11})
+Object.assign(ctx,{renderCalendar:()=>ctx.loadData(),closeModalDirect:()=>{},showToast:()=>{},loadSettings:()=>{},syncAndroidSettings:()=>{},applyLanguage:()=>{},curYear:2026,curMonth:11})
 for(let [day,type] of [[1,'day'],[19,'night'],[31,'vacation']]){ctx.selectedDay=day;ctx.selectedShift=type;ctx.confirmShift()}
 assert.equal(vals.wc_2026_11[19],2+'');assert.equal(ctx.statsForMonth().pay,2240)
 ctx.changeMonth(1);assert.equal(ctx.curYear,2027);assert.equal(ctx.curMonth,0);assert.equal(ctx.statsForMonth().pay,0);ctx.changeMonth(-1);assert.equal(ctx.statsForMonth().vacDays,1)
@@ -36,5 +36,5 @@ let off=0;function leb(){let v=0,b=0;do{v|=(d[off]&127)<<b;b+=7}while(d[off++]&1
 let array=(p,stride,f)=>Array.from({length:u(d,p)},(_,i)=>f(u(d,p+4)+i*stride))
 let ss=array(56,4,j=>{off=u(d,j);leb();return d.toString('utf8',off,d.indexOf(0,off))}),ts=array(64,4,j=>ss[u(d,j)]),ms=array(88,8,j=>[ts[h(d,j)],ss[u(d,j+4)]]),meth={}
 assert.deepEqual(ss,[...ss].sort());array(96,32,j=>{off=u(d,j+24);assert.equal(leb()+leb(),0);for(let n of [leb(),leb()]){let idx=0;for(let k=0;k<n;k++){idx+=leb();leb();let a=leb();assert.equal(a%4,0);assert.equal(ms[idx][0],ts[u(d,j)]);meth[ms[idx][1]]=a}}})
-module.exports={d,meth,ss,ms,h,u,vals}
+module.exports={src,ctx,cert,files,d,meth,ss,ms,h,u,vals}
 

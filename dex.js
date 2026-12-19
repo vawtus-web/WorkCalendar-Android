@@ -15,7 +15,7 @@ function branch(op,a,b,l){jump(op|(a<<8)|(b<<12),l)}
 function val(a,v){if(v>=-32768&&v<=32767)emit(0x13|a<<8,v);else emit(0x14|a<<8,v,v>>>16)}
 function str(a,v){strings.add(v);emit(0x1a|a<<8,()=>si(v))}
 function ref(op,a,t){typ(t);emit(op|a<<8,()=>ti(t))}
-function field(a,c,n,t){let id=c+' '+n;fields.set(id,{c:typ(c),n,t:typ(t),id});strings.add(n);emit(0x62|a<<8,()=>fi(id))}
+function field(a,c,n,t,src){let id=c+' '+n;fields.set(id,{c:typ(c),n,t:typ(t),id});strings.add(n);emit(src==null?(0x62|a<<8):(0x52|a<<8|src<<12),()=>fi(id))}
 function call(kind,c,n,r,args,rr,dest){
 let meth=met(c,n,r,args);let op={v:110,s:111,d:112,t:113,i:114}[kind];let [a,b,e,f,g]=rr
 if(args.reduce((i,t)=>i+(t==='J'?2:1),kind==='t'?0:1)!==rr.length)throw Error(n+' count')
