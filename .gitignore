@@ -1,0 +1,17 @@
+*.key
+*.der
+*.pem
+*.jks
+*.p12
+*.keystore
+.env
+*.apk
+*.dex
+/res/
+/AndroidManifest.xml
+/resources.arsc
+/symbols.json
+/manifest.json
+node_modules/
+.idea/
+.vscode/

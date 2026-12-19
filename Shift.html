@@ -1,0 +1,1236 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#6750A4">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Календар змін</title>
+<style>
+  :root {
+    --primary: #6750A4;
+    --primary-container: #EADDFF;
+    --on-primary: #FFFFFF;
+    --on-primary-container: #21005D;
+    --surface: #FFFBFE;
+    --surface-2: #F4EFF4;
+    --surface-variant: #E7E0EC;
+    --text: #1C1B1F;
+    --muted: #5F5967;
+    --outline: #79747E;
+    --shadow: rgba(0,0,0,0.12);
+    --danger: #B3261E;
+    --day-bg: #E8F5E9;
+    --day-border: #2E7D32;
+    --day-text: #1B5E20;
+    --night-bg: #E8EAF6;
+    --night-border: #303F9F;
+    --night-text: #1A237E;
+    --weekend-bg: #FFF8E1;
+    --vac-bg: #E0F7FA;
+    --vac-border: #00838F;
+    --vac-text: #006064;
+    --radius: 16px;
+    color-scheme: light;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  body.theme-green {
+    --primary: #386A20;
+    --primary-container: #B8F397;
+    --on-primary-container: #082100;
+  }
+  body.theme-blue {
+    --primary: #00639B;
+    --primary-container: #CDE5FF;
+    --on-primary-container: #001D33;
+  }
+  body.theme-system {
+    --primary: #6750A4;
+    --primary-container: #EADDFF;
+    --on-primary-container: #21005D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font);
+    overscroll-behavior: none;
+  }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+
+  .app-bar, .month-nav, .tools-bar {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .app-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .app-title { flex: 1; font-size: 20px; font-weight: 800; }
+  .icon-btn, .nav-btn {
+    border: 0;
+    color: var(--on-primary);
+    background: rgba(255,255,255,0.18);
+    display: grid;
+    place-items: center;
+  }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; font-size: 18px; }
+  .nav-btn { width: 36px; height: 36px; border-radius: 50%; font-size: 18px; }
+  .icon-btn:active, .nav-btn:active, .tool-chip:active { transform: scale(0.96); background: rgba(255,255,255,0.32); }
+
+  .month-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 16px 14px;
+  }
+  .month-label { min-width: 170px; text-align: center; font-weight: 800; }
+  .tools-bar {
+    display: flex;
+    gap: 8px;
+    padding: 0 12px 12px;
+    overflow-x: auto;
+  }
+  .tool-chip {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 12px;
+    white-space: nowrap;
+    color: white;
+    background: rgba(255,255,255,0.18);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .view { display: none; padding-bottom: 80px; }
+  .view.active { display: block; }
+
+  .calendar-card, .panel {
+    background: var(--surface);
+    margin: 12px;
+    border-radius: 24px;
+    box-shadow: 0 1px 3px var(--shadow), 0 4px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .weekdays-header, .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .weekdays-header {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    padding: 10px 8px;
+  }
+  .weekday-label { text-align: center; font-size: 12px; font-weight: 800; }
+  .weekday-label.weekend { color: var(--danger); }
+  .calendar-grid { gap: 1px; background: var(--surface-variant); padding: 1px; }
+  .day-cell {
+    min-height: 60px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 7px 3px 4px;
+    position: relative;
+    user-select: none;
+  }
+  .day-cell:active { transform: scale(0.96); }
+  .day-cell.empty { background: color-mix(in srgb, var(--surface) 80%, var(--surface-variant)); transform: none; }
+  .day-cell.weekend { background: var(--weekend-bg); }
+  .day-cell.shift-day { background: var(--day-bg); }
+  .day-cell.shift-night { background: var(--night-bg); }
+  .day-cell.shift-day::after, .day-cell.shift-night::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .day-cell.shift-day::after { background: var(--day-border); }
+  .day-cell.shift-night::after { background: var(--night-border); }
+  .day-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .day-cell.today .day-num { background: var(--primary); color: white; }
+  .day-cell.weekend .day-num { color: var(--danger); }
+  .day-cell.shift-day .day-num { color: var(--day-text); }
+  .day-cell.shift-night .day-num { color: var(--night-text); }
+  .shift-badge { margin-top: 2px; font-size: 10px; font-weight: 800; }
+  .shift-day .shift-badge { color: var(--day-text); }
+  .shift-night .shift-badge { color: var(--night-text); }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 12px;
+    padding: 0 12px 12px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px var(--shadow);
+    border-left: 4px solid var(--primary);
+  }
+  .stat-card.day { border-left-color: var(--day-border); }
+  .stat-card.night { border-left-color: var(--night-border); }
+  .stat-card.money { border-left-color: #E65100; }
+  .stat-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .stat-value { color: var(--primary); font-size: 27px; font-weight: 900; }
+  .stat-card.day .stat-value { color: var(--day-border); }
+  .stat-card.night .stat-value { color: var(--night-border); }
+  .stat-card.money .stat-value { color: #E65100; }
+  .stat-unit { margin-left: 4px; font-size: 13px; opacity: 0.7; }
+  .wide { grid-column: 1 / -1; }
+  .summary-list { padding: 0 12px 14px; display: grid; gap: 8px; }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text);
+    background: color-mix(in srgb, var(--surface) 78%, var(--surface-variant));
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-weight: 700;
+  }
+  .summary-row span:last-child { color: var(--primary); font-weight: 900; }
+
+  .panel { padding: 16px; }
+  .panel h2 { font-size: 18px; margin-bottom: 12px; }
+  .setting-row {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .setting-row label { color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; }
+  .setting-row input, .setting-row select {
+    width: 100%;
+    height: 48px;
+    border: 1.5px solid var(--outline);
+    border-radius: 14px;
+    padding: 0 14px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+  }
+  .setting-row input:focus, .setting-row select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+  .rgb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .rgb-field {
+    display: grid;
+    gap: 5px;
+  }
+  .rgb-field span {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .settings-action {
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-weight: 900;
+  }
+  .settings-action.danger {
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  }
+
+  .calc-display {
+    width: 100%;
+    min-height: 74px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--surface) 78%, var(--surface-variant));
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 10px 16px;
+    font-size: 32px;
+    font-weight: 900;
+    overflow: hidden;
+    word-break: break-all;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .calc-key {
+    min-height: 56px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--surface-variant);
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .calc-key.operator {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+  .calc-key.equals {
+    background: var(--primary);
+    color: white;
+  }
+  .calc-key.danger {
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    background: rgba(0,0,0,0.5);
+  }
+  .modal.show { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 430px;
+    padding: 20px 20px 34px;
+    border-radius: 24px 24px 0 0;
+    background: var(--surface);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-handle { width: 36px; height: 4px; margin: 0 auto 16px; border-radius: 4px; background: var(--surface-variant); }
+  .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+  .modal-subtitle { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  .shift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .shift-option {
+    min-height: 92px;
+    border: 2px solid var(--surface-variant);
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--text);
+    display: grid;
+    gap: 4px;
+    place-content: center;
+    font-weight: 900;
+  }
+  .shift-option small { color: var(--muted); font-weight: 700; }
+  .shift-option.day.selected { background: var(--day-bg); border-color: var(--day-border); color: var(--day-text); }
+  .shift-option.night.selected { background: var(--night-bg); border-color: var(--night-border); color: var(--night-text); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .btn {
+    height: 48px;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 900;
+  }
+  .btn-cancel { background: var(--surface-variant); color: var(--muted); }
+  .btn-confirm { background: var(--primary); color: white; box-shadow: 0 2px 8px var(--shadow); }
+  .btn-danger { grid-column: 1 / -1; color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
+
+  .nav-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: 64px;
+    background: var(--surface);
+    border-top: 1px solid var(--surface-variant);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 40;
+    box-shadow: 0 -2px 8px var(--shadow);
+  }
+  .nav-item {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    min-width: 78px;
+    padding: 7px 8px;
+    border-radius: 16px;
+    display: grid;
+    gap: 2px;
+    place-items: center;
+    font-weight: 800;
+  }
+  .nav-indicator { width: 48px; height: 30px; border-radius: 16px; display: grid; place-items: center; }
+  svg { display: block; }
+  .nav-item.active { color: var(--primary); }
+  .nav-item.active .nav-indicator { background: var(--primary-container); color: var(--on-primary-container); }
+  .nav-text { font-size: 10px; white-space: nowrap; }
+
+html,body{height:100%;overflow:hidden} #screen{position:absolute;top:0;left:0;right:0;bottom:54px;overflow-y:auto;-webkit-overflow-scrolling:touch}.view{padding-bottom:12px}
+.weekdays-header,.calendar-grid,.stats-grid,.shift-grid,.btn-row,.rgb-grid,.calc-grid{display:flex;flex-wrap:wrap;gap:0}
+.calendar-grid>*,.weekdays-header>*{width:14.2857%;flex:none}.day-cell{min-height:43px;border:.5px solid var(--surface-variant);padding:2px}.day-cell:after{display:none}.day-num{width:23px;height:23px}
+.stats-grid>*,.shift-grid>*,.btn-row>*{width:48%;margin:1%}.rgb-grid>*{width:31%;margin:1%}.calc-grid>*{width:23%;margin:1%}.wide,.btn-row>.btn-danger{width:98%}
+.nav-btn{width:40px;height:40px}.icon-btn,.nav-btn,.day-num,.nav-item,.nav-indicator,.shift-option{display:flex;align-items:center;justify-content:center}.nav-item,.shift-option{flex-direction:column}.nav-item{padding:3px;min-width:0;width:25%}.nav-bottom{height:54px}
+.modal{top:0;bottom:0;left:0;right:0}.modal-sheet{max-height:96%;overflow-y:auto;padding-bottom:14px}.shift-option{min-height:66px}.summary-row,.setting-row label,.rgb-field span{margin-bottom:6px}.setting-row label,.rgb-field span{display:block}
+.tools-bar .tool-chip{flex:none;margin-right:6px}.tools-bar{overflow-x:scroll;-webkit-overflow-scrolling:touch}.legend-item{margin:3px}.legend-dot{margin-right:3px}.calc-display,.summary-row,.btn-danger,.settings-action.danger{background:var(--surface-variant)}
+#iosDialog{position:fixed;top:0;bottom:0;left:0;right:0;z-index:500;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}#iosDialog section{width:92%;padding:14px;border-radius:14px;background:var(--surface)}#iosDialog textarea{width:100%;height:180px;font:14px sans-serif}#iosDialog button{padding:9px;margin:6px 6px 0 0}
+
+/* --- v3 fixes --- */
+.nav-btn,.nav-indicator{display:block;position:relative;padding:0;-webkit-appearance:none}
+.nav-btn{flex:none}
+.nav-btn svg,.nav-indicator svg{position:absolute;top:50%;left:50%;margin:-11px 0 0 -11px}
+.calc-key svg{margin:0 auto}
+.day-cell.shift-vacation{background:var(--vac-bg)}
+.day-cell.shift-vacation .day-num{color:var(--vac-text)}
+.shift-vacation .shift-badge{color:var(--vac-text)}
+.shift-badge{font-size:9px;white-space:nowrap}
+.shift-option.vac{width:98%;min-height:48px}
+.shift-option.vac.selected{background:var(--vac-bg);border-color:var(--vac-border);color:var(--vac-text)}
+.stat-card.vac{border-left-color:var(--vac-border)}
+.stat-card.vac .stat-value{color:var(--vac-border)}
+.day-cell.today{box-shadow:inset 0 0 0 2px var(--primary);position:relative;z-index:1}
+.day-cell.today .day-num{background:var(--primary);color:#fff !important;font-weight:900;width:26px;height:26px}
+
+.settings-action{margin-bottom:10px}
+.settings-action.neutral{background:var(--primary-container);color:var(--on-primary-container)}
+#iosDialog textarea{box-sizing:border-box;border:1.5px solid var(--outline);border-radius:10px;padding:8px;color:var(--text);background:var(--surface)}
+#iosDialog p{font-weight:800;margin-bottom:8px}
+#iosDialog .dlg-msg{font-weight:600;font-size:13px;margin:6px 0 0;color:var(--muted)}
+
+@media(min-height:600px){ .day-cell{min-height:clamp(54px,9vh,80px)} .day-num{width:28px;height:28px;font-size:16px} .shift-badge{font-size:10px} .nav-bottom{height:64px} #screen{bottom:64px}}
+#screen{width:100%;max-width:520px;margin:auto}
+.nav-bottom{max-width:520px}
+#iosDialog section{max-height:92vh;overflow:auto;max-width:480px}
+#iosDialog textarea{max-height:36vh}
+</style>
+</head>
+<body class="theme-system appearance-light">
+<div id="screen"><div class="month-nav" id="monthNav">
+  <button class="nav-btn" onclick="changeMonth(-1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg></button>
+  <span class="month-label" id="monthLabel"></span>
+  <button class="nav-btn" onclick="changeMonth(1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
+</div>
+
+<main id="calculatorView" class="view">
+  <section class="panel">
+    <h2 data-i18n="calculator">Калькулятор</h2>
+    <div class="calc-display" id="calcDisplay">0</div>
+    <div class="calc-grid">
+      <button class="calc-key danger" onclick="calcClear()">C</button>
+      <button class="calc-key operator" onclick="calcBackspace()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><line x1="13" y1="9.5" x2="18" y2="14.5"/><line x1="18" y1="9.5" x2="13" y2="14.5"/></svg></button>
+      <button class="calc-key operator" onclick="calcInput('%')">%</button>
+      <button class="calc-key operator" onclick="calcInput('/')">÷</button>
+      <button class="calc-key" onclick="calcInput('7')">7</button>
+      <button class="calc-key" onclick="calcInput('8')">8</button>
+      <button class="calc-key" onclick="calcInput('9')">9</button>
+      <button class="calc-key operator" onclick="calcInput('*')">×</button>
+      <button class="calc-key" onclick="calcInput('4')">4</button>
+      <button class="calc-key" onclick="calcInput('5')">5</button>
+      <button class="calc-key" onclick="calcInput('6')">6</button>
+      <button class="calc-key operator" onclick="calcInput('-')">−</button>
+      <button class="calc-key" onclick="calcInput('1')">1</button>
+      <button class="calc-key" onclick="calcInput('2')">2</button>
+      <button class="calc-key" onclick="calcInput('3')">3</button>
+      <button class="calc-key operator" onclick="calcInput('+')">+</button>
+      <button class="calc-key" onclick="calcInput('0')">0</button>
+      <button class="calc-key" onclick="calcInput('.')">.</button>
+      <button class="calc-key operator" onclick="calcToggleSign()">±</button>
+      <button class="calc-key equals" onclick="calcEquals()">=</button>
+    </div>
+  </section>
+</main>
+
+<main id="calendarView" class="view active">
+  <section class="calendar-card">
+    <div class="weekdays-header" id="weekdaysHeader"></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </section>
+  <div class="legend-row">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--day-bg);border:1.5px solid var(--day-border)"></div>День</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--night-bg);border:1.5px solid var(--night-border)"></div>Ніч</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--weekend-bg);border:1.5px solid #FFB300"></div>Вихідний</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--vac-bg);border:1.5px solid var(--vac-border)"></div>Відпустка</div>
+  </div>
+</main>
+
+<main id="statsView" class="view">
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Усього змін</div>
+      <div class="stat-value" id="statTotalShifts">0<span class="stat-unit">зм</span></div>
+    </div>
+    <div class="stat-card day">
+      <div class="stat-label">Денні</div>
+      <div class="stat-value" id="statDayShifts">0<span class="stat-unit">дн</span></div>
+    </div>
+    <div class="stat-card night">
+      <div class="stat-label">Нічні</div>
+      <div class="stat-value" id="statNightShifts">0<span class="stat-unit">нч</span></div>
+    </div>
+    <div class="stat-card money">
+      <div class="stat-label">За місяць</div>
+      <div class="stat-value" id="statMonthPay">0<span class="stat-unit">₴</span></div>
+    </div>
+    <div class="stat-card vac wide">
+      <div class="stat-label">Відпустка</div>
+      <div class="stat-value" id="statVacation">0<span class="stat-unit">дн</span></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Підсумок місяця</h2>
+    <div class="summary-list">
+      <div class="summary-row"><span>Годин денних змін</span><span id="statDayHours">0 год</span></div>
+      <div class="summary-row"><span>Годин нічних змін</span><span id="statNightHours">0 год</span></div>
+      <div class="summary-row"><span>Усього годин</span><span id="statHours">0 год</span></div>
+      <div class="summary-row"><span>Поточна ставка</span><span id="statRates">0 / 0 ₴</span></div>
+    </div>
+  </section>
+</main>
+
+<main id="settingsView" class="view">
+  <section class="panel">
+    <h2>Налаштування</h2>
+    <div class="setting-row">
+      <label for="themeRInput">Колір теми (RGB)</label>
+      <div class="rgb-grid">
+        <label class="rgb-field"><span>R</span><input type="number" id="themeRInput" value="103" min="0" max="255" step="1" oninput="saveSettings()"></label>
+        <label class="rgb-field"><span>G</span><input type="number" id="themeGInput" value="80" min="0" max="255" step="1" oninput="saveSettings()"></label>
+        <label class="rgb-field"><span>B</span><input type="number" id="themeBInput" value="164" min="0" max="255" step="1" oninput="saveSettings()"></label>
+      </div>
+    </div>
+    <div class="setting-row">
+      <label for="dayHoursInput">Годин у денній зміні</label>
+      <input type="number" id="dayHoursInput" value="8" min="1" max="24" step="0.5" oninput="saveSettings()">
+    </div>
+    <div class="setting-row">
+      <label for="nightHoursInput">Годин у нічній зміні</label>
+      <input type="number" id="nightHoursInput" value="12" min="1" max="24" step="0.5" oninput="saveSettings()">
+    </div>
+    <div class="setting-row">
+      <label for="dayRateInput">Ставка за денну годину, ₴</label>
+      <input type="number" id="dayRateInput" value="100" min="0" step="10" oninput="saveSettings()">
+    </div>
+    <div class="setting-row">
+      <label for="nightRateInput">Ставка за нічну годину, ₴</label>
+      <input type="number" id="nightRateInput" value="120" min="0" step="10" oninput="saveSettings()">
+    </div>
+    <button class="settings-action neutral" onclick="exportAllData()">Експортувати дані</button>
+    <button class="settings-action neutral" onclick="importAllData()">Імпортувати дані</button>
+    <button class="settings-action danger" onclick="clearMonth()">Стерти всі зміни за цей місяць</button>
+  </section>
+</main>
+
+</div><div class="modal" id="shiftModal" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">Додати зміну</div>
+    <div class="modal-subtitle" id="modalSubtitle"></div>
+    <div class="shift-grid">
+      <button class="shift-option day" id="dayShiftBtn" onclick="selectShift('day', event)">
+        День
+        <small id="dayShiftHint">8 год</small>
+      </button>
+      <button class="shift-option night" id="nightShiftBtn" onclick="selectShift('night', event)">
+        Ніч
+        <small id="nightShiftHint">12 год</small>
+      </button>
+      <button class="shift-option vac" id="vacShiftBtn" onclick="selectShift('vacation', event)">Відпустка</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-cancel" onclick="closeModalDirect()">Скасувати</button>
+      <button class="btn btn-confirm" onclick="confirmShift()">Підтвердити</button>
+      <button class="btn btn-danger" onclick="removeShift()">Прибрати зміну</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav-bottom">
+  <button class="nav-item" data-tab="calculator" onclick="showTab('calculator')">
+    <div class="nav-indicator"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><line x1="8.5" y1="7.5" x2="15.5" y2="7.5"/><line x1="9" y1="12" x2="9.01" y2="12"/><line x1="12" y1="12" x2="12.01" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="9" y1="16" x2="9.01" y2="16"/><line x1="12" y1="16" x2="12.01" y2="16"/><line x1="15" y1="16" x2="15.01" y2="16"/></svg></div>
+    <span class="nav-text">Калькулятор</span>
+  </button>
+  <button class="nav-item active" data-tab="calendar" onclick="showTab('calendar')">
+    <div class="nav-indicator"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2.5" x2="8" y2="6.5"/><line x1="16" y1="2.5" x2="16" y2="6.5"/></svg></div>
+    <span class="nav-text">Календар</span>
+  </button>
+  <button class="nav-item" data-tab="stats" onclick="showTab('stats')">
+    <div class="nav-indicator"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="14"/></svg></div>
+    <span class="nav-text">Статистика</span>
+  </button>
+  <button class="nav-item" data-tab="settings" onclick="showTab('settings')">
+    <div class="nav-indicator"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.6" fill="var(--surface)"/><circle cx="15" cy="17" r="2.6" fill="var(--surface)"/></svg></div>
+    <span class="nav-text">Налаштування</span>
+  </button>
+</div>
+
+<script>
+ if (!NodeList.prototype.forEach) NodeList.prototype.forEach = Array.prototype.forEach;
+ if (!Object.entries) Object.entries = function(o){return Object.keys(o).map(function(k){return [k,o[k]]})};
+ if (!Object.values) Object.values = function(o){return Object.keys(o).map(function(k){return o[k]})};
+ var storeData = {};
+
+ var calendarStore = {getItem:function(k){if(k in storeData)return storeData[k];try{return localStorage.getItem(k)}catch(e){return null}},setItem:function(k,v){storeData[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
+ function iosDialog(title,text,action){
+ var wrap=document.createElement('div');wrap.id='iosDialog';var panel=document.createElement('section');wrap.appendChild(panel);
+ var p=document.createElement('p');p.textContent=title;panel.appendChild(p);
+ if(text){var area=document.createElement('textarea');area.readOnly=true;area.value=text;panel.appendChild(area);}
+ function button(label,fn){var b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.appendChild(b);}
+ if(action)button('Очистити',function(){wrap.remove();action()});
+ if(text)button('Копіювати',function(){area.focus();area.select();area.setSelectionRange(0,area.value.length);if(document.execCommand('copy'))wrap.remove()});
+ button(action?'Скасувати':'Закрити',function(){wrap.remove()});document.body.appendChild(wrap);
+ }
+ "use strict";
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+    if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+        if (ar || !(i in from)) {
+            if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+            ar[i] = from[i];
+        }
+    }
+    return to.concat(ar || Array.prototype.slice.call(from));
+};
+var MONTHS_UK = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+var DAYS_UK = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'НД'];
+var I18N = {
+    uk: {
+        appTitle: 'Календар змін', calculator: 'Калькулятор', calendar: 'Календар', stats: 'Статистика', settings: 'Налаштування',
+        language: 'Мова', theme: 'Тема', themeSystem: 'За системним кольором', themePurple: 'Фіолетова', themeGreen: 'Зелена', themeBlue: 'Синя',
+        appearance: 'Світла / темна тема', appearanceAuto: 'Автоматично за системою', appearanceLight: 'Світла', appearanceDark: 'Темна', dayHours: 'Годин у денній зміні',
+        nightHours: 'Годин у нічній зміні', dayRate: 'Ставка за денну годину, ₴', nightRate: 'Ставка за нічну годину, ₴',
+        clearMonth: 'Стерти всі зміни за цей місяць', fillDay: 'Заповнити будні: День', fillNight: 'Заповнити будні: Ніч',
+        day: 'День', night: 'Ніч', weekend: 'Вихідний', vacation: 'Відпустка', vacShort: 'Відп.', vacUnit: 'дн',
+        totalShifts: 'Усього змін', dayShifts: 'Денні', nightShifts: 'Нічні', monthPay: 'За місяць',
+        monthSummary: 'Підсумок місяця', dayShiftHours: 'Годин денних змін', nightShiftHours: 'Годин нічних змін',
+        totalHours: 'Усього годин', currentRate: 'Поточна ставка', shiftsUnit: 'зм', dayUnit: 'дн', nightUnit: 'нч',
+        hoursUnit: 'год', editShift: 'Редагувати зміну', addShift: 'Додати зміну', cancel: 'Скасувати',
+        confirm: 'Підтвердити', removeShift: 'Прибрати зміну', clearConfirm: 'Очистити всі зміни цього місяця?',
+        monthCleared: 'Місяць очищено', weekdaysFilled: 'Заповнено {count} будніх днів',
+        noExportData: 'Немає даних для експорту', copied: 'Скопійовано до буфера',
+        exportTitle: 'Календар змін', exportDayShifts: 'Денних', exportNightShifts: 'Нічних', exportHours: 'Годин', exportSum: 'Сума',
+        months: ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'],
+        days: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'НД']
+    },
+    en: {
+        appTitle: 'Shift Calendar', calculator: 'Calculator', calendar: 'Calendar', stats: 'Stats', settings: 'Settings',
+        language: 'Language', theme: 'Theme', themeSystem: 'System color', themePurple: 'Purple', themeGreen: 'Green', themeBlue: 'Blue',
+        appearance: 'Light / dark theme', appearanceAuto: 'Automatic by system', appearanceLight: 'Light', appearanceDark: 'Dark', dayHours: 'Hours in day shift',
+        nightHours: 'Hours in night shift', dayRate: 'Day hourly rate, ₴', nightRate: 'Night hourly rate, ₴',
+        clearMonth: 'Clear all shifts this month', fillDay: 'Fill weekdays: Day', fillNight: 'Fill weekdays: Night',
+        day: 'Day', night: 'Night', weekend: 'Weekend', vacation: 'Vacation', vacShort: 'Vac.', vacUnit: 'd',
+        totalShifts: 'Total shifts', dayShifts: 'Day shifts', nightShifts: 'Night shifts', monthPay: 'This month',
+        monthSummary: 'Month summary', dayShiftHours: 'Day shift hours', nightShiftHours: 'Night shift hours',
+        totalHours: 'Total hours', currentRate: 'Current rate', shiftsUnit: 'sh', dayUnit: 'day', nightUnit: 'night',
+        hoursUnit: 'h', editShift: 'Edit shift', addShift: 'Add shift', cancel: 'Cancel',
+        confirm: 'Confirm', removeShift: 'Remove shift', clearConfirm: 'Clear all shifts this month?',
+        monthCleared: 'Month cleared', weekdaysFilled: 'Filled {count} weekdays',
+        noExportData: 'No data to export', copied: 'Copied to clipboard',
+        exportTitle: 'Shift Calendar', exportDayShifts: 'Day shifts', exportNightShifts: 'Night shifts', exportHours: 'Hours', exportSum: 'Total',
+        months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    }
+};
+var now = new Date();
+var curYear = now.getFullYear();
+var curMonth = now.getMonth();
+var workData = {};
+var selectedDay = null;
+var selectedShift = 'day';
+var settings = {
+    lang: 'uk',
+    themeR: 103,
+    themeG: 80,
+    themeB: 164,
+    appearance: 'light',
+    dayHours: 8,
+    nightHours: 12,
+    dayRate: 100,
+    nightRate: 120
+};
+function storageKey(y, m) { return "wc_".concat(y, "_").concat(m); }
+function settingsKey() { return 'wc_settings_v2'; }
+function normShift(v) { return v === 'night' ? 'night' : (v === 'vacation' ? 'vacation' : 'day'); }
+function shiftName(v) { return v === 'night' ? tr('night') : (v === 'vacation' ? tr('vacation') : tr('day')); }
+function normalizeEntry(value) {
+    if (!value)
+        return null;
+    if (typeof value === 'number')
+        return { shift: 'day' };
+    if (typeof value === 'string')
+        return { shift: normShift(value) };
+    if (typeof value === 'object')
+        return { shift: normShift(value.shift) };
+    return null;
+}
+function loadData() {
+    try {
+        var raw = JSON.parse(calendarStore.getItem(storageKey(curYear, curMonth)) || '{}');
+        workData = {};
+        Object.entries(raw).forEach(function (_a) {
+            var day = _a[0], value = _a[1];
+            var entry = normalizeEntry(value);
+            if (entry)
+                workData[day] = entry;
+        });
+    }
+    catch (_a) {
+        workData = {};
+    }
+}
+function saveData() {
+    try {
+        calendarStore.setItem(storageKey(curYear, curMonth), JSON.stringify(workData));
+    }
+    catch (_a) { }
+    syncAndroidWidgets();
+}
+function loadSettings() {
+    try {
+        settings = __assign(__assign({}, settings), JSON.parse(calendarStore.getItem(settingsKey()) || '{}'));
+    }
+    catch (_a) { }
+    settings.lang = 'uk';
+    settings.appearance = 'light';
+    document.getElementById('themeRInput').value = settings.themeR;
+    document.getElementById('themeGInput').value = settings.themeG;
+    document.getElementById('themeBInput').value = settings.themeB;
+    document.getElementById('dayHoursInput').value = settings.dayHours;
+    document.getElementById('nightHoursInput').value = settings.nightHours;
+    document.getElementById('dayRateInput').value = settings.dayRate;
+    document.getElementById('nightRateInput').value = settings.nightRate;
+    applyTheme();
+}
+function saveSettings() {
+    settings.lang = 'uk';
+    settings.themeR = clampRgb(numberValue('themeRInput', 103));
+    settings.themeG = clampRgb(numberValue('themeGInput', 80));
+    settings.themeB = clampRgb(numberValue('themeBInput', 164));
+    settings.appearance = 'light';
+    settings.dayHours = numberValue('dayHoursInput', 8);
+    settings.nightHours = numberValue('nightHoursInput', 12);
+    settings.dayRate = numberValue('dayRateInput', 100);
+    settings.nightRate = numberValue('nightRateInput', 120);
+    calendarStore.setItem(settingsKey(), JSON.stringify(settings));
+    applyTheme();
+    syncAndroidSettings();
+    updateShiftHints();
+    updateStats();
+    applyLanguage();
+}
+function numberValue(id, fallback) {
+    var value = parseFloat(document.getElementById(id).value);
+    return Number.isFinite(value) ? value : fallback;
+}
+function clampRgb(value) {
+    return Math.max(0, Math.min(255, Math.round(value)));
+}
+function applyTheme() {
+    document.body.className = 'appearance-light';
+    var r = clampRgb(settings.themeR);
+    var g = clampRgb(settings.themeG);
+    var b = clampRgb(settings.themeB);
+    var primary = "rgb(".concat(r, ", ").concat(g, ", ").concat(b, ")");
+    var container = "rgb(".concat(mixChannel(r, 255, 0.78), ", ").concat(mixChannel(g, 255, 0.78), ", ").concat(mixChannel(b, 255, 0.78), ")");
+    var onContainer = "rgb(".concat(mixChannel(r, 0, 0.72), ", ").concat(mixChannel(g, 0, 0.72), ", ").concat(mixChannel(b, 0, 0.72), ")");
+    document.body.style.setProperty('--primary', primary);
+    document.body.style.setProperty('--primary-container', container);
+    document.body.style.setProperty('--on-primary-container', onContainer);
+    var themeColor = primary;
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', themeColor || '#6750A4');
+}
+function mixChannel(base, target, amount) {
+    return Math.round(base * (1 - amount) + target * amount);
+}
+function tr(key) {
+    var dict = I18N[settings.lang] || I18N.uk;
+    return dict[key] || I18N.uk[key] || key;
+}
+function applyLanguage() {
+    var _a, _b;
+    document.documentElement.lang = settings.lang || 'uk';
+    document.title = tr('appTitle');
+    var activeTab = ((_a = document.querySelector('.nav-item.active')) === null || _a === void 0 ? void 0 : _a.dataset.tab) || 'calendar';
+    document.getElementById('monthNav').style.display = (activeTab === 'calendar' || activeTab === 'stats') ? 'flex' : 'none';
+    document.querySelector('[data-tab="calculator"] .nav-text').textContent = tr('calculator');
+    document.querySelector('[data-tab="calendar"] .nav-text').textContent = tr('calendar');
+    document.querySelector('[data-tab="stats"] .nav-text').textContent = tr('stats');
+    document.querySelector('[data-tab="settings"] .nav-text').textContent = tr('settings');
+    document.querySelector('#calculatorView h2').textContent = tr('calculator');
+    document.querySelector('#settingsView h2').textContent = tr('settings');
+    document.querySelectorAll('#statsView .stat-label')[0].textContent = tr('totalShifts');
+    document.querySelectorAll('#statsView .stat-label')[1].textContent = tr('dayShifts');
+    document.querySelectorAll('#statsView .stat-label')[2].textContent = tr('nightShifts');
+    document.querySelectorAll('#statsView .stat-label')[3].textContent = tr('monthPay');
+    document.querySelector('#statsView .panel h2').textContent = tr('monthSummary');
+    var summaryRows = document.querySelectorAll('#statsView .summary-row span:first-child');
+    if (summaryRows[0])
+        summaryRows[0].textContent = tr('dayShiftHours');
+    if (summaryRows[1])
+        summaryRows[1].textContent = tr('nightShiftHours');
+    if (summaryRows[2])
+        summaryRows[2].textContent = tr('totalHours');
+    if (summaryRows[3])
+        summaryRows[3].textContent = tr('currentRate');
+    document.querySelector('label[for="themeRInput"]').textContent = 'Колір теми (RGB)';
+    document.querySelector('label[for="dayHoursInput"]').textContent = tr('dayHours');
+    document.querySelector('label[for="nightHoursInput"]').textContent = tr('nightHours');
+    document.querySelector('label[for="dayRateInput"]').textContent = tr('dayRate');
+    document.querySelector('label[for="nightRateInput"]').textContent = tr('nightRate');
+    document.querySelector('.settings-action.danger').textContent = tr('clearMonth');
+    var legend = document.querySelectorAll('.legend-item');
+    if (legend[0])
+        legend[0].lastChild.textContent = tr('day');
+    if (legend[1])
+        legend[1].lastChild.textContent = tr('night');
+    if (legend[2])
+        legend[2].lastChild.textContent = tr('weekend');
+    var active = ((_b = document.querySelector('.nav-item.active')) === null || _b === void 0 ? void 0 : _b.dataset.tab) || 'calendar';
+    document.querySelector('#dayShiftBtn').childNodes[0].textContent = tr('day');
+    document.querySelector('#nightShiftBtn').childNodes[0].textContent = tr('night');
+    document.getElementById('vacShiftBtn').textContent = tr('vacation');
+    document.querySelectorAll('#statsView .stat-label')[4].textContent = tr('vacation');
+    if (document.querySelectorAll('.legend-item')[3])
+        document.querySelectorAll('.legend-item')[3].lastChild.textContent = tr('vacation');
+    document.querySelector('.btn-cancel').textContent = tr('cancel');
+    document.querySelector('.btn-confirm').textContent = tr('confirm');
+    document.querySelector('.btn-danger').textContent = tr('removeShift');
+    updateShiftHints();
+    updateStats();
+}
+function setSelectText(selectId, labels) {
+    var select = document.getElementById(selectId);
+    if (!select)
+        return;
+    __spreadArray([], select.options, true).forEach(function (option) {
+        if (labels[option.value])
+            option.textContent = labels[option.value];
+    });
+}
+function setNativeDarkMode() { }
+function isWeekend(y, m, d) {
+    var day = new Date(y, m, d).getDay();
+    return day === 0 || day === 6;
+}
+function isToday(y, m, d) {
+    var today = new Date();
+    return today.getFullYear() === y && today.getMonth() === m && today.getDate() === d;
+}
+function renderCalendar() {
+    loadData();
+    var dict = I18N[settings.lang] || I18N.uk;
+    document.getElementById('monthLabel').textContent = "".concat(dict.months[curMonth], " ").concat(curYear);
+    var header = document.getElementById('weekdaysHeader');
+    header.innerHTML = '';
+    dict.days.forEach(function (day, index) {
+        var el = document.createElement('div');
+        el.className = 'weekday-label' + (index >= 5 ? ' weekend' : '');
+        el.textContent = day;
+        header.appendChild(el);
+    });
+    var grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    var firstDay = new Date(curYear, curMonth, 1).getDay();
+    var offset = firstDay === 0 ? 6 : firstDay - 1;
+    var daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+    for (var i = 0; i < offset; i++) {
+        var empty = document.createElement('div');
+        empty.className = 'day-cell empty';
+        grid.appendChild(empty);
+    }
+    var _loop_1 = function (d) {
+        var entry = normalizeEntry(workData[d]);
+        var cell = document.createElement('div');
+        var weekend = isWeekend(curYear, curMonth, d);
+        var cls = 'day-cell';
+        if (weekend)
+            cls += ' weekend';
+        if (isToday(curYear, curMonth, d))
+            cls += ' today';
+        if (entry)
+            cls += " shift-".concat(entry.shift);
+        cell.className = cls;
+        var num = document.createElement('div');
+        num.className = 'day-num';
+        num.textContent = d;
+        cell.appendChild(num);
+        if (entry) {
+            var badge = document.createElement('div');
+            badge.className = 'shift-badge';
+            badge.textContent = entry.shift === 'night' ? tr('night') : (entry.shift === 'vacation' ? tr('vacShort') : tr('day'));
+            cell.appendChild(badge);
+        }
+        cell.addEventListener('click', function () { return openDayModal(d); });
+        grid.appendChild(cell);
+    };
+    for (var d = 1; d <= daysInMonth; d++) {
+        _loop_1(d);
+    }
+    updateStats();
+}
+function statsForMonth() {
+    var dayShifts = 0, nightShifts = 0, vacDays = 0;
+    Object.values(workData).forEach(function (value) {
+        var entry = normalizeEntry(value);
+        if (!entry)
+            return;
+        if (entry.shift === 'night')
+            nightShifts++;
+        else if (entry.shift === 'vacation')
+            vacDays++;
+        else
+            dayShifts++;
+    });
+    var dayHours = dayShifts * settings.dayHours;
+    var nightHours = nightShifts * settings.nightHours;
+    var totalHours = dayHours + nightHours;
+    var pay = dayHours * settings.dayRate + nightHours * settings.nightRate;
+    return { vacDays: vacDays, dayShifts: dayShifts, nightShifts: nightShifts, dayHours: dayHours, nightHours: nightHours, totalHours: totalHours, pay: pay };
+}
+function sendMonth(key,records){
+    var code='0';
+    for(var day=1;day<=31;day++){
+        var entry=normalizeEntry(records[day]);
+        code+=!entry?'0':entry.shift==='day'?'1':entry.shift==='night'?'2':'3';
+    }
+    window.prompt(key,code);
+}
+function syncAndroidWidgets(){
+    sendMonth(storageKey(curYear,curMonth),workData);
+    window.prompt('wc_refresh','1');
+}
+function syncAndroidSettings(){}
+function restoreWidgets(){
+    var data=collectAllData();
+    Object.keys(data).forEach(function(k){
+        if(/^wc_[0-9]{4}_[0-9]{1,2}$/.test(k)){
+            try{sendMonth(k,JSON.parse(data[k])||{})}catch(e){}
+        }
+    });
+    syncAndroidWidgets();
+}
+function updateStats() {
+    var s = statsForMonth();
+    document.getElementById('statTotalShifts').innerHTML = "".concat(s.dayShifts + s.nightShifts, "<span class=\"stat-unit\">").concat(tr('shiftsUnit'), "</span>");
+    document.getElementById('statDayShifts').innerHTML = "".concat(s.dayShifts, "<span class=\"stat-unit\">").concat(tr('dayUnit'), "</span>");
+    document.getElementById('statNightShifts').innerHTML = "".concat(s.nightShifts, "<span class=\"stat-unit\">").concat(tr('nightUnit'), "</span>");
+    document.getElementById('statMonthPay').innerHTML = "".concat(Math.round(s.pay).toLocaleString('uk-UA'), "<span class=\"stat-unit\">\u20B4</span>");
+    document.getElementById('statVacation').innerHTML = s.vacDays + '<span class="stat-unit">' + tr('vacUnit') + '</span>';
+    document.getElementById('statDayHours').textContent = "".concat(s.dayHours, " ").concat(tr('hoursUnit'));
+    document.getElementById('statNightHours').textContent = "".concat(s.nightHours, " ").concat(tr('hoursUnit'));
+    document.getElementById('statHours').textContent = "".concat(s.totalHours, " ").concat(tr('hoursUnit'));
+    document.getElementById('statRates').textContent = "".concat(settings.dayRate, " / ").concat(settings.nightRate, " \u20B4");
+}
+var calcExpression = '';
+function updateCalcDisplay(value) {
+    if (value === void 0) { value = null; }
+    document.getElementById('calcDisplay').textContent = value !== null && value !== void 0 ? value : (calcExpression || '0');
+}
+function calcInput(value) {
+    var last = calcExpression.slice(-1);
+    if ('+-*/%'.includes(value) && (!calcExpression || '+-*/%'.includes(last))) {
+        calcExpression = calcExpression.slice(0, -1) + value;
+    }
+    else if (value === '.' && calcExpression.split(/[+\-*/%]/).pop().includes('.')) {
+        return;
+    }
+    else {
+        calcExpression += value;
+    }
+    updateCalcDisplay();
+}
+function calcClear() {
+    calcExpression = '';
+    updateCalcDisplay();
+}
+function calcBackspace() {
+    calcExpression = calcExpression.slice(0, -1);
+    updateCalcDisplay();
+}
+function calcToggleSign() {
+    if (!calcExpression)
+        return;
+    var match = calcExpression.match(/(.*?)(-?\d+(?:\.\d+)?)$/);
+    if (!match)
+        return;
+    var prefix = match[1];
+    var number = match[2];
+    calcExpression = prefix + (number.startsWith('-') ? number.slice(1) : "-".concat(number));
+    updateCalcDisplay();
+}
+function calcEquals() {
+    if (!calcExpression)
+        return;
+    try {
+        if (!/^[0-9+\-*/%. ]+$/.test(calcExpression))
+            throw new Error('Invalid expression');
+        var result = Function("\"use strict\"; return (".concat(calcExpression, ")"))();
+        calcExpression = Number.isFinite(result) ? String(Math.round(result * 100000000) / 100000000) : '';
+        updateCalcDisplay(calcExpression || '0');
+    }
+    catch (_a) {
+        calcExpression = '';
+        updateCalcDisplay('Error');
+    }
+}
+function updateShiftHints() {
+    document.getElementById('dayShiftHint').textContent = "".concat(settings.dayHours, " ").concat(tr('hoursUnit'));
+    document.getElementById('nightShiftHint').textContent = "".concat(settings.nightHours, " ").concat(tr('hoursUnit'));
+}
+function openDayModal(day) {
+    var _a;
+    selectedDay = day;
+    selectedShift = ((_a = normalizeEntry(workData[day])) === null || _a === void 0 ? void 0 : _a.shift) || 'day';
+    var dateLabel = new Date(curYear, curMonth, day).toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('modalTitle').textContent = workData[day] ? tr('editShift') : tr('addShift');
+    document.getElementById('modalSubtitle').textContent = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
+    updateShiftHints();
+    syncShiftButtons();
+    document.getElementById('shiftModal').classList.add('show');
+}
+function selectShift(shift, event) {
+    if (event)
+        event.stopPropagation();
+    selectedShift = shift;
+    syncShiftButtons();
+}
+function syncShiftButtons() {
+    document.getElementById('dayShiftBtn').classList.toggle('selected', selectedShift === 'day');
+    document.getElementById('nightShiftBtn').classList.toggle('selected', selectedShift === 'night');
+    document.getElementById('vacShiftBtn').classList.toggle('selected', selectedShift === 'vacation');
+}
+function confirmShift() {
+    workData[selectedDay] = { shift: selectedShift };
+    saveData();
+    closeModalDirect();
+    renderCalendar();
+}
+function removeShift() {
+    if (selectedDay) {
+        delete workData[selectedDay];
+        saveData();
+        closeModalDirect();
+        renderCalendar();
+    }
+}
+function closeModal(event) {
+    if (event.target === document.getElementById('shiftModal'))
+        closeModalDirect();
+}
+function closeModalDirect() {
+    document.getElementById('shiftModal').classList.remove('show');
+}
+function changeMonth(dir) {
+    curMonth += dir;
+    if (curMonth < 0) {
+        curMonth = 11;
+        curYear--;
+    }
+    if (curMonth > 11) {
+        curMonth = 0;
+        curYear++;
+    }
+    renderCalendar();
+}
+function quickFillWeekdays(shift) {
+    var daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+    var count = 0;
+    for (var d = 1; d <= daysInMonth; d++) {
+        if (!isWeekend(curYear, curMonth, d) && !workData[d]) {
+            workData[d] = { shift: shift };
+            count++;
+        }
+    }
+    saveData();
+    renderCalendar();
+    showToast(tr('weekdaysFilled').replace('{count}', count));
+}
+function clearMonth(ask) {
+    if (ask === void 0) { ask = true; }
+    if (ask) {
+        iosDialog(tr('clearConfirm'), null, function () { clearMonth(false); });
+        return;
+    }
+    {
+        workData = {};
+        saveData();
+        renderCalendar();
+        showToast(tr('monthCleared'));
+    }
+}
+function exportData() {
+    var days = Object.entries(workData).filter(function (_a) {
+        var value = _a[1];
+        return normalizeEntry(value);
+    });
+    if (days.length === 0) {
+        showToast(tr('noExportData'));
+        return;
+    }
+    var s = statsForMonth();
+    var dict = I18N[settings.lang] || I18N.uk;
+    var text = "".concat(tr('exportTitle'), ": ").concat(dict.months[curMonth], " ").concat(curYear, "\n");
+    text += '='.repeat(32) + '\n';
+    days.sort(function (a, b) { return Number(a[0]) - Number(b[0]); }).forEach(function (_a) {
+        var day = _a[0], value = _a[1];
+        var entry = normalizeEntry(value);
+        var date = new Date(curYear, curMonth, Number(day)).toLocaleDateString(settings.lang === 'en' ? 'en-US' : 'uk-UA');
+        text += "".concat(date, ": ").concat(shiftName(entry.shift), "\n");
+    });
+    text += '='.repeat(32) + '\n';
+    text += "".concat(tr('exportDayShifts'), ": ").concat(s.dayShifts, ", ").concat(tr('exportNightShifts'), ": ").concat(s.nightShifts, ", ").concat(tr('exportHours'), ": ").concat(s.totalHours, ", ").concat(tr('exportSum'), ": ").concat(Math.round(s.pay).toLocaleString('uk-UA'), " \u20B4");
+    iosDialog(tr('exportTitle'), text);
+}
+
+function collectAllData() {
+    var out = {};
+    var re = /^wc_(\d{4}_\d{1,2}|settings_v2)$/;
+    Object.keys(storeData).forEach(function (k) { if (re.test(k) && typeof storeData[k] === 'string') out[k] = storeData[k]; });
+    try {
+        for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (re.test(k) && !(k in out)) out[k] = localStorage.getItem(k);
+        }
+    } catch (e) { }
+    return out;
+}
+function dataDialog(title, text, readOnly, actionLabel, action) {
+    var old = document.getElementById('iosDialog');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.id = 'iosDialog';
+    var panel = document.createElement('section');
+    wrap.appendChild(panel);
+    var p = document.createElement('p');
+    p.textContent = title;
+    panel.appendChild(p);
+    var area = document.createElement('textarea');
+    area.readOnly = readOnly;
+    area.value = text || '';
+    if (!readOnly) area.placeholder = 'Вставте сюди текст експорту';
+    panel.appendChild(area);
+    var msg = document.createElement('div');
+    msg.className = 'dlg-msg';
+    panel.appendChild(msg);
+    function button(label, fn) { var b = document.createElement('button'); b.textContent = label; b.onclick = fn; panel.appendChild(b); }
+    if (readOnly) {
+        button('Копіювати', function () {
+            area.focus(); area.select(); area.setSelectionRange(0, area.value.length);
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { }
+            msg.textContent = ok ? 'Скопійовано' : 'Виділіть текст і скопіюйте вручну';
+        });
+    } else {
+        button(actionLabel, function () { action(area.value, msg, wrap); });
+    }
+    button('Закрити', function () { wrap.remove(); });
+    document.body.appendChild(wrap);
+}
+function exportAllData() {
+    var payload = { app: 'shift-calendar', version: 1, exported: new Date().toISOString(), data: collectAllData() };
+    dataDialog('Експорт даних', JSON.stringify(payload), true);
+}
+function importAllData() {
+    dataDialog('Імпорт даних', '', false, 'Імпортувати', function (text, msg, wrap) {
+        var parsed;
+        try { parsed = JSON.parse(text.trim()); } catch (e) { msg.textContent = 'Неправильний формат тексту'; return; }
+        var data = parsed && parsed.app === 'shift-calendar' ? parsed.data : null;
+        if (!data || typeof data !== 'object') { msg.textContent = 'Це не дані календаря змін'; return; }
+        var re = /^wc_(\d{4}_\d{1,2}|settings_v2)$/;
+        var n = 0;
+        Object.keys(data).forEach(function (k) {
+            if (re.test(k) && typeof data[k] === 'string') {
+                try { JSON.parse(data[k]); } catch (e) { return; }
+                calendarStore.setItem(k, data[k]);
+                n++;
+            }
+        });
+        if (!n) { msg.textContent = 'У тексті немає даних'; return; }
+        wrap.remove();
+        loadSettings();
+        applyLanguage();
+        renderCalendar();
+        restoreWidgets();showToast('Імпортовано записів: ' + n);
+    });
+}
+function showTab(tab) {
+    document.querySelectorAll('.view').forEach(function (view) { return view.classList.remove('active'); });
+    document.getElementById("".concat(tab, "View")).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(function (item) { return item.classList.toggle('active', item.dataset.tab === tab); });
+    document.getElementById('monthNav').style.display = (tab === 'calendar' || tab === 'stats') ? 'flex' : 'none';
+    updateStats();
+}
+function showToast(message) {
+    var toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#323232;color:white;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:700;z-index:200;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3)';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(function () { return toast.remove(); }, 2400);
+}
+loadSettings();
+applyLanguage();
+renderCalendar();
+syncAndroidSettings();
+restoreWidgets();
+var previousDate=new Date();
+function checkDay(){
+    var next=new Date();
+    if(next.toDateString()===previousDate.toDateString()) return;
+    if(curYear===previousDate.getFullYear() && curMonth===previousDate.getMonth() && !document.querySelector('.modal.show')){
+        curYear=next.getFullYear();curMonth=next.getMonth();
+    }
+    previousDate=next;
+    renderCalendar();
+    syncAndroidWidgets();
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkDay()});
+setInterval(checkDay,30000);
+document.getElementById('monthLabel').onclick=function(){
+    var n=new Date();curYear=n.getFullYear();curMonth=n.getMonth();renderCalendar();
+};
+</script>
+</body>
+</html>
