@@ -79,10 +79,120 @@ use('renderDark',Bmp,[C,I],[5,6],0);ret(0)
 label('bright');use('renderLight',Bmp,[C,I],[5,6],0);ret(0)
 })
 
+const Path=A('graphics/Path'),Dir=A('graphics/Path$Direction')
+fn(main,'tint',I,[C,S,I],9,7,({prefs,t,it,emit})=>{
+  prefs(0,1,4);t(S,'valueOf',S,[I],[6],1)
+  it(Prefs,'getString',S,[S,S],[0,5,1],1)
+  t(L('java/lang/Integer'),'parseInt',I,[S],[1],0);emit(15)
+})
+function monthDesign(dark){
+ const theme=dark?'Dark':'Light'
+ const bg=dark?0xff141318:0xfff4eff4, surface=dark?0xff212027:0xfffffbfe, lines=dark?0xff34313e:0xffe7e0ec
+ const fg=dark?0xfff2eef8:0xff1c1b1f,muted=dark?0xffc5bfd0:0xff5f5967,danger=dark?0xffffafa6:0xffb3261e
+ const palette=dark?[
+ [0xff123a2a,0xffa4f4c5,0xff74dba0],[0xff242d55,0xffc6d1ff,0xff9daeff],[0xff0f383c,0xff97f6f6,0xff61dce1],[0xff392c21,danger,0xffffb300]]:
+ [[0xffe8f5e9,0xff1b5e20,0xff2e7d32],[0xffe8eaf6,0xff1a237e,0xff303f9f],[0xffe0f7fa,0xff006064,0xff00838f],[0xfffff8e1,danger,0xffffb300]]
+ const primary=['wc_primary',0xff6750a4],onPrimary=['wc_onPrimary',0xffffffff]
+ const head=dark?['wc_containerDark',0xff423369]:['wc_containerLight',0xffded8eb]
+ const headText=dark?['wc_inkDark',0xffeae6f2]:['wc_inkLight',0xff1d162e]
+ const edge=dark?['wc_highlight',0xffbeB4d8]:primary
+ function draw(x,cv,p,context){
+   const {v,fp,str,val,init,use}=x
+   function color(c){
+     if(Array.isArray(c)){str(2,c[0]);val(3,c[1]);use('tint',I,[C,S,I],[context,2,3],2)}
+     else val(2,c)
+     v(Paint,'setColor',V,[I],[p,2])
+   }
+   function shape(l,t,r,b){
+     init(4,Rect);[l,t,r,b].forEach((a,i)=>fp(5+i,a));v(Rect,'set',V,[F,F,F,F],[4,5,6,7,8])
+   }
+   function rect(l,t,r,b,radius,c){color(c);shape(l,t,r,b);fp(2,radius);v(Can,'drawRoundRect',V,[Rect,F,F,Paint],[cv,4,2,2,p])}
+   function text(s,a,b,size,c){
+     color(c);fp(2,size);v(Paint,'setTextSize',V,[F],[p,2])
+     if(typeof s==='string'){str(2,s);s=2}
+     fp(3,a);fp(4,b);v(Can,'drawText',V,[S,F,F,Paint],[cv,s,3,4,p])
+   }
+   function circle(x,y,r,c){color(c);fp(2,x);fp(3,y);fp(4,r);v(Can,'drawCircle',V,[F,F,F,Paint],[cv,2,3,4,p])}
+   return {rect,text,color,shape,circle}
+ }
+ fn(main,'frame'+theme,V,[Can,Paint,C,S],9,16,x=>{
+   let {v,init,fp,field,ret}=x,{rect,text,shape}=draw(x,12,13,14)
+   rect(0,0,700,700,46,bg)
+   rect(0,0,700,78,39,primary);rect(0,38,700,78,0,primary)
+   text(15,350,52,37,onPrimary)
+   let dots=[[0,54,126,'День'],[1,193,250,'Ніч'],[3,305,403,'Вихідний'],[2,487,590,'Відпустка']]
+   for(let [idx,x0,x1,caption] of dots){
+     rect(x0,651,x0+24,675,6,palette[idx][2]);rect(x0+3,654,x0+21,672,4,palette[idx][0]);text(caption,x1,671,23,muted)
+   }
+   init(9,Path);shape(14,94,686,624);fp(2,34);field(3,Dir,'CW',Dir)
+   v(Path,'addRoundRect',V,[Rect,F,F,Dir],[9,4,2,2,3])
+   v(Can,'clipPath',Z,[Path],[12,9])
+   rect(14,94,686,624,0,lines);rect(14,94,686,144,0,head)
+   ;['ПН','ВТ','СР','ЧТ','ПТ','СБ','НД'].forEach((s,i)=>text(s,62+i*96,128,24,i>=5?danger:headText))
+   ret()
+ })
+ fn(main,'cell'+theme,V,[Can,Paint,I,I,I],9,16,x=>{
+   const {v,t,ret,val,str,branch,zero,label,go}=x,{rect,text}=draw(x,11,12,null)
+   function halfHeight(fn){
+     for(let half of [40,48,60]){
+       val(9,half);branch(51,15,9,'not'+half);fn(half);go('painted');label('not'+half)
+     }
+     label('painted')
+   }
+   val(10,surface)
+   for(let j=0;j<4;j++){val(9,49+j);branch(51,14,9,'skip'+j);val(10,palette[j][0]);go('fill');label('skip'+j)}
+   label('fill');v(Paint,'setColor',V,[I],[12,10])
+   halfHeight(h=>{
+     draw(x,11,12,null).shape(-47,1-h,47,h-1);x.fp(2,0);v(Can,'drawRoundRect',V,[Rect,F,F,Paint],[11,4,2,2,12])
+   })
+   t(S,'valueOf',S,[I],[13],10)
+   for(let j=0;j<4;j++){
+     val(9,49+j);branch(51,14,9,'else'+j)
+     if(j<3)text(['День','Ніч','Відп.'][j],0,30,21,palette[j][1])
+     zero(13,'end');text(10,0,1,31,palette[j][1]);go('end');label('else'+j)
+   }
+   zero(13,'end');text(10,0,1,31,fg);label('end');ret()
+ })
+ fn(main,'today'+theme,V,[Can,Paint,C,I,I],9,16,x=>{
+   const {t,val,branch,go,label,ret}=x,{rect,circle,text}=draw(x,11,12,13)
+   for(let h of [40,48,60]){
+     val(10,h);branch(51,15,10,'skip'+h)
+     rect(-48,-h,48,-h+4,0,edge);rect(-48,h-4,48,h,0,edge)
+     rect(-48,4-h,-44,h-4,0,edge);rect(44,4-h,48,h-4,0,edge);go('center');label('skip'+h)
+   }
+   label('center');circle(0,-11,21,primary);t(S,'valueOf',S,[I],[14],10);text(10,0,0,30,onPrimary);ret()
+ })
+}
+monthDesign(false);monthDesign(true)
+
+
+function roundedEdge(dark){
+ const title=dark?'Dark':'Light',style=A('graphics/Paint$Style')
+ fn(main,'corner'+title,V,[Can,Paint,C,I,I],9,16,({v,field,fp,str,val,use,go,label,branch,ret,add})=>{
+ for(let [h,start] of [[40,35],[48,28],[60,21]]){
+   val(0,h);branch(51,15,0,'n'+h)
+   fp(5,h-34);fp(6,h);val(7,start);go('side');label('n'+h)
+ }
+ ret()
+ label('side');branch(51,14,7,'right')
+ fp(0,-48);fp(1,-14);fp(2,-14);go('arc')
+ label('right');add(7,7,6);branch(51,14,7,'done');fp(0,14);fp(1,48);fp(2,14)
+ label('arc')
+ v(Can,'clipRect',Z,[F,F,F,F],[11,0,5,1,6])
+ str(3,dark?'wc_highlight':'wc_primary');val(4,dark?0xffbeb4d8:0xff6750a4);use('tint',I,[C,S,I],[13,3,4],3)
+ v(Paint,'setColor',V,[I],[12,3])
+ fp(0,4);v(Paint,'setStrokeWidth',V,[F],[12,0]);field(0,style,'STROKE',style);v(Paint,'setStyle',V,[style],[12,0])
+ fp(0,32);v(Can,'drawCircle',V,[F,F,F,Paint],[11,2,5,0,12])
+ field(0,style,'FILL',style);v(Paint,'setStyle',V,[style],[12,0])
+ label('done');ret()
+ })
+}
+roundedEdge(false);roundedEdge(true)
+
 const months='Січень Лютий Березень Квітень Травень Червень Липень Серпень Вересень Жовтень Листопад Грудень'.split(' ')
 fn(main,'renderLight',Bmp,[C,I],9,16,x=>{
 let {v,t,init,field,str,val,fp,ret,zero,go,label,branch,add,emit,conv,use,prefs}=x
-val(0,700);val(1,670);zero(15,'size');val(0,192);val(1,192);label('size')
+val(0,700);val(1,700);zero(15,'size');val(0,192);val(1,192);label('size')
 field(2,Cfg,'ARGB_8888',Cfg);t(Bmp,'createBitmap',Bmp,[I,I,Cfg],[0,1,2],13);init(0,Can,[Bmp],[13]);val(2,1);init(1,Paint,[I],[2])
 field(2,Align,'CENTER',Align);v(Paint,'setTextAlign',V,[Align],[1,2]);val(2,1);v(Paint,'setFakeBoldText',V,[Z],[1,2])
 t(Cal,'getInstance',Cal,[],[],2);val(10,5);v(Cal,'get',I,[I],[2,10],3);val(10,2);v(Cal,'get',I,[I],[2,10],4)
@@ -95,40 +205,40 @@ emit(0x5407|0) // v4 = month name
 rect(0,0,192,192,44,0xfffffbfe);rect(0,0,192,64,32,0xff6750a4);rect(0,32,192,64,0,0xff6750a4)
 color(0xffffffff);size(28);text(4,96,44);color(0xff261942);size(101);t(S,'valueOf',S,[I],[3],5);text(5,96,160);ret(13)
 label('big');emit(0x5f07)
-rect(0,0,700,670,44,0xfffffbfe)
+
 val(10,1);v(Cal,'get',I,[I],[2,10],5)
 t(S,'valueOf',S,[I],[5],5);str(6,' ');v(S,'concat',S,[S],[15,6],15);v(S,'concat',S,[S],[15,5],15)
-color(0xff412c72);size(40);text(15,350,55)
-size(25);['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].forEach((d,i)=>{if(i===0||i===5)color(i?0xff9d571c:0xff655e72);text(d,62+i*96,106)})
-prefs(6,7,14);str(7,'wc_');v(S,'concat',S,[S],[7,5],7);str(8,'_');v(S,'concat',S,[S],[7,8],7)
+use('frameLight',V,[Can,Paint,C,S],[0,1,14,15]);prefs(6,7,14);str(7,'wc_');v(S,'concat',S,[S],[7,5],7);str(8,'_');v(S,'concat',S,[S],[7,8],7)
 t(S,'valueOf',S,[I],[4],8);v(S,'concat',S,[S],[7,8],7);str(8,'00000000000000000000000000000000')
 itGet();function itGet(){x.it(Prefs,'getString',S,[S,S],[6,7,8],6)}
 v(S,'concat',S,[S],[6,8],6)
 val(10,5);v(Cal,'getActualMaximum',I,[I],[2,10],4);val(11,1);v(Cal,'set',V,[I,I],[2,10,11]);val(10,7);v(Cal,'get',I,[I],[2,10],5)
 add(5,5,5);emit(0xdc|5<<8,5|7<<8);val(7,1)
+
+emit(0x90|15<<8,5|4<<8)
+val(10,35);branch(52,10,15,'six')
+val(10,28);branch(52,10,15,'five')
+val(15,60);go('day')
+label('six');val(15,40);go('day')
+label('five');val(15,48)
 label('day');emit(0xdc|8<<8,5|7<<8);emit(0xdb|9<<8,5|7<<8)
-emit(0xda|8<<8,8|96<<8);add(8,8,62);emit(0xda|9<<8,9|80<<8);add(9,9,100);add(9,9,57);conv(8,8);conv(9,9)
+v(S,'charAt','C',[I],[6,7],10)
+val(11,48);branch(51,10,11,'shifted')
+val(11,5);branch(52,8,11,'shifted');val(10,52)
+label('shifted')
+emit(0xda|8<<8,8|96<<8);add(8,8,62)
+emit(0xda|9<<8,9|2<<8);add(9,9,1);emit(0x92|9<<8,9|15<<8);add(9,9,72);add(9,9,72);conv(8,8);conv(9,9)
 v(Can,'save',I,[],[0]);v(Can,'translate',V,[F,F],[0,8,9])
-v(S,'charAt','C',[I],[6,7],10);val(11,0);branch(51,7,3,'other');val(11,1);label('other')
-use('cell',V,[Can,Paint,I,I,I],[0,1,7,10,11]);v(Can,'restore',V,[],[0]);add(7,7,1);add(5,5,1);branch(55,7,4,'day')
-size(23);for(let [s,b,col] of [['●  День',105,0xff197246],['●  Ніч',250,0xff3449ab],['●  Відпустка',420,0xff087b87],['◯  Сьогодні',600,0xff6746a9]]){color(col);text(s,b,641)}
+branch(51,7,3,'other')
+val(11,0);use('cellLight',V,[Can,Paint,I,I,I],[0,1,11,10,15])
+use('todayLight',V,[Can,Paint,C,I,I],[0,1,14,7,15]);use('cornerLight',V,[Can,Paint,C,I,I],[0,1,14,5,15]);go('restore')
+label('other');use('cellLight',V,[Can,Paint,I,I,I],[0,1,7,10,15])
+label('restore');v(Can,'restore',V,[],[0]);add(7,7,1);add(5,5,1);branch(55,7,4,'day')
 ret(13)})
-fn(main,'cell',V,[Can,Paint,I,I,I],9,12,({v,t,val,fp,zero,branch,label,go,ret})=>{
-function color(k){val(0,k);v(Paint,'setColor',V,[I],[8,0])}
-function circle(radius){fp(1,0);fp(2,radius);v(Can,'drawCircle',V,[F,F,F,Paint],[7,1,1,2,8])}
-zero(11,'shift');color(0xff6746a9);circle(39);color(0xfffffbfe);circle(34)
-label('shift')
-for(let [j,c] of [[49,0xff197246],[50,0xff3449ab],[51,0xff087b87]]){
-val(0,j);branch(51,10,0,'next'+j);color(c);circle(30);color(0xffffffff);go('num');label('next'+j)}
-color(0xff262232)
-label('num');fp(0,32);v(Paint,'setTextSize',V,[F],[8,0]);t(S,'valueOf',S,[I],[9],0);fp(1,0);fp(2,11);v(Can,'drawText',V,[S,F,F,Paint],[7,0,1,2,8]);ret()})
-
-
-
 const monthsDark='Січень Лютий Березень Квітень Травень Червень Липень Серпень Вересень Жовтень Листопад Грудень'.split(' ')
 fn(main,'renderDark',Bmp,[C,I],9,16,x=>{
 let {v,t,init,field,str,val,fp,ret,zero,go,label,branch,add,emit,conv,use,prefs}=x
-val(0,700);val(1,670);zero(15,'size');val(0,192);val(1,192);label('size')
+val(0,700);val(1,700);zero(15,'size');val(0,192);val(1,192);label('size')
 field(2,Cfg,'ARGB_8888',Cfg);t(Bmp,'createBitmap',Bmp,[I,I,Cfg],[0,1,2],13);init(0,Can,[Bmp],[13]);val(2,1);init(1,Paint,[I],[2])
 field(2,Align,'CENTER',Align);v(Paint,'setTextAlign',V,[Align],[1,2]);val(2,1);v(Paint,'setFakeBoldText',V,[Z],[1,2])
 t(Cal,'getInstance',Cal,[],[],2);val(10,5);v(Cal,'get',I,[I],[2,10],3);val(10,2);v(Cal,'get',I,[I],[2,10],4)
@@ -141,34 +251,34 @@ emit(0x5407|0) // v4 = month name
 rect(0,0,192,192,44,0xff201e28);rect(0,0,192,64,32,0xff6750a4);rect(0,32,192,64,0,0xff6750a4)
 color(0xffffffff);size(28);text(4,96,44);color(0xfff5efff);size(101);t(S,'valueOf',S,[I],[3],5);text(5,96,160);ret(13)
 label('big');emit(0x5f07)
-rect(0,0,700,670,44,0xff201e28)
+
 val(10,1);v(Cal,'get',I,[I],[2,10],5)
 t(S,'valueOf',S,[I],[5],5);str(6,' ');v(S,'concat',S,[S],[15,6],15);v(S,'concat',S,[S],[15,5],15)
-color(0xffdac5ff);size(40);text(15,350,55)
-size(25);['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].forEach((d,i)=>{if(i===0||i===5)color(i?0xfff7bc92:0xffc3bdce);text(d,62+i*96,106)})
-prefs(6,7,14);str(7,'wc_');v(S,'concat',S,[S],[7,5],7);str(8,'_');v(S,'concat',S,[S],[7,8],7)
+use('frameDark',V,[Can,Paint,C,S],[0,1,14,15]);prefs(6,7,14);str(7,'wc_');v(S,'concat',S,[S],[7,5],7);str(8,'_');v(S,'concat',S,[S],[7,8],7)
 t(S,'valueOf',S,[I],[4],8);v(S,'concat',S,[S],[7,8],7);str(8,'00000000000000000000000000000000')
 itGet();function itGet(){x.it(Prefs,'getString',S,[S,S],[6,7,8],6)}
 v(S,'concat',S,[S],[6,8],6)
 val(10,5);v(Cal,'getActualMaximum',I,[I],[2,10],4);val(11,1);v(Cal,'set',V,[I,I],[2,10,11]);val(10,7);v(Cal,'get',I,[I],[2,10],5)
 add(5,5,5);emit(0xdc|5<<8,5|7<<8);val(7,1)
+
+emit(0x90|15<<8,5|4<<8)
+val(10,35);branch(52,10,15,'six')
+val(10,28);branch(52,10,15,'five')
+val(15,60);go('day')
+label('six');val(15,40);go('day')
+label('five');val(15,48)
 label('day');emit(0xdc|8<<8,5|7<<8);emit(0xdb|9<<8,5|7<<8)
-emit(0xda|8<<8,8|96<<8);add(8,8,62);emit(0xda|9<<8,9|80<<8);add(9,9,100);add(9,9,57);conv(8,8);conv(9,9)
+v(S,'charAt','C',[I],[6,7],10)
+val(11,48);branch(51,10,11,'shifted')
+val(11,5);branch(52,8,11,'shifted');val(10,52)
+label('shifted')
+emit(0xda|8<<8,8|96<<8);add(8,8,62)
+emit(0xda|9<<8,9|2<<8);add(9,9,1);emit(0x92|9<<8,9|15<<8);add(9,9,72);add(9,9,72);conv(8,8);conv(9,9)
 v(Can,'save',I,[],[0]);v(Can,'translate',V,[F,F],[0,8,9])
-v(S,'charAt','C',[I],[6,7],10);val(11,0);branch(51,7,3,'other');val(11,1);label('other')
-use('cellDark',V,[Can,Paint,I,I,I],[0,1,7,10,11]);v(Can,'restore',V,[],[0]);add(7,7,1);add(5,5,1);branch(55,7,4,'day')
-size(23);for(let [s,b,col] of [['●  День',105,0xff226d4a],['●  Ніч',250,0xff4056ac],['●  Відпустка',420,0xff006e7a],['◯  Сьогодні',600,0xffccaaff]]){color(({0xff226d4a:0xff84dfae,0xff4056ac:0xffaabaff,0xff006e7a:0xff70dee7})[col]||col);text(s,b,641)}
+branch(51,7,3,'other')
+val(11,0);use('cellDark',V,[Can,Paint,I,I,I],[0,1,11,10,15])
+use('todayDark',V,[Can,Paint,C,I,I],[0,1,14,7,15]);use('cornerDark',V,[Can,Paint,C,I,I],[0,1,14,5,15]);go('restore')
+label('other');use('cellDark',V,[Can,Paint,I,I,I],[0,1,7,10,15])
+label('restore');v(Can,'restore',V,[],[0]);add(7,7,1);add(5,5,1);branch(55,7,4,'day')
 ret(13)})
-fn(main,'cellDark',V,[Can,Paint,I,I,I],9,12,({v,t,val,fp,zero,branch,label,go,ret})=>{
-function color(k){val(0,k);v(Paint,'setColor',V,[I],[8,0])}
-function circle(radius){fp(1,0);fp(2,radius);v(Can,'drawCircle',V,[F,F,F,Paint],[7,1,1,2,8])}
-zero(11,'shift');color(0xffccaaff);circle(39);color(0xff201e28);circle(34)
-label('shift')
-for(let [j,c] of [[49,0xff226d4a],[50,0xff4056ac],[51,0xff006e7a]]){
-val(0,j);branch(51,10,0,'next'+j);color(c);circle(30);color(0xffffffff);go('num');label('next'+j)}
-color(0xffefebf6)
-label('num');fp(0,32);v(Paint,'setTextSize',V,[F],[8,0]);t(S,'valueOf',S,[I],[9],0);fp(1,0);fp(2,11);v(Can,'drawText',V,[S,F,F,Paint],[7,0,1,2,8]);ret()})
-
-
-
 build()

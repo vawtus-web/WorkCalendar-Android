@@ -847,8 +847,23 @@ function selectAppearance(mode){
 }
 function syncAndroidSettings(){
     var mode=settings.appearance;
-    if(cachedAppearance===mode)return;
-    cachedAppearance=mode;
+    var channels=[settings.themeR,settings.themeG,settings.themeB].map(clampRgb);
+    var key=mode+channels.join(',');
+    if(cachedAppearance===key)return;
+    cachedAppearance=key;
+    function packed(target,f){
+        var d=channels.map(function(v){return mixChannel(v,target,f)});
+        return String(0xff000000 | (d[0]<<16) | (d[1]<<8) | d[2]);
+    }
+    var lum=channels.map(function(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});
+    var bright=.2126*lum[0]+.7152*lum[1]+.0722*lum[2]>.179;
+    window.prompt('wc_primary',packed(0,0));
+    window.prompt('wc_onPrimary',bright?String(0xff09090a|0):'-1');
+    window.prompt('wc_containerLight',packed(255,.78));
+    window.prompt('wc_containerDark',packed(0,.36));
+    window.prompt('wc_inkLight',packed(0,.72));
+    window.prompt('wc_inkDark',packed(255,.86));
+    window.prompt('wc_highlight',packed(255,.57));
     window.prompt('wc_appearance',mode);window.prompt('wc_refresh','1');
 }
 function applyTheme(){

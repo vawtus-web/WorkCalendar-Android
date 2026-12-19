@@ -40,7 +40,7 @@ N('activity',{name:'.Main',exported:false,launchMode:2,windowSoftInputMode:16,co
 ...icons.map((_,i)=>N('activity-alias',{name:'.Date'+(i+1),targetActivity:'.Main',icon:R(0x7f010000+i),enabled:i===0,exported:true},launch)),
 ...['Month','Tile'].map((n,i)=>N('receiver',{name:'.'+n,exported:false,label:i?'Дата':'Календар змін'},N('intent-filter',{},action('android.appwidget.action.APPWIDGET_UPDATE')),N('meta-data',{name:'android.appwidget.provider',resource:R(0x7f030000+i)}))),
 N('receiver',{name:'.Clock',exported:false},N('intent-filter',{},...['BOOT_COMPLETED','CONFIGURATION_CHANGED','DATE_CHANGED','TIME_SET','TIMEZONE_CHANGED','MY_PACKAGE_REPLACED'].map(n=>action('android.intent.action.'+n)))))
-let manifest=N('manifest',{package:pkg,versionCode:2,versionName:'1.1'},N('uses-sdk',{minSdkVersion:26,targetSdkVersion:34}),N('uses-permission',{name:'android.permission.RECEIVE_BOOT_COMPLETED'}),app)
+let manifest=N('manifest',{package:pkg,versionCode:3,versionName:'1.2'},N('uses-sdk',{minSdkVersion:26,targetSdkVersion:34}),N('uses-permission',{name:'android.permission.RECEIVE_BOOT_COMPLETED'}),app)
 fs.writeFileSync('AndroidManifest.xml',xml(manifest))
 fs.writeFileSync('manifest.json',JSON.stringify(manifest,null,2))
 for(let n of ['layout','xml','drawable'])fs.mkdirSync('res/'+n,{recursive:true})

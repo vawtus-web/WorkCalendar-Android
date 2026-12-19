@@ -1,5 +1,5 @@
 const {d,meth,ss,ms,h,u,vals}=require('./verify'),assert=require('assert/strict')
-let now,log=[],pos=[0,0],active={1:1}
+let ops=[],now,log=[],pos=[0,0],active={1:1}
 function invoke(n,args){
 let loc=meth[n],r=Array(h(d,loc)-args.length).fill(null).concat(args),pc=loc+16,res,limit=10000
 while(--limit){
@@ -7,8 +7,10 @@ let start=pc,w=h(d,pc),op=w&255,k=w>>8,a=k&15,b=k>>4;pc+=2
 function read(){let x=h(d,pc);pc+=2;return x}
 if(op===82){read();r[a]=r[b].uiMode}
 else if(op===221){let y=read();r[k]=r[y&255]&(y>>8)}
+else if(op===0x90||op===0x92){let x=read(),l=r[x&255],y=r[x>>8];r[k]=op===144?l+y:l*y}
 else if(op===7)r[a]=r[b]
 else if(op===14)return
+else if(op===15)return r[k]
 else if(op===17)return r[k]
 else if(op===19)r[k]=read()<<16>>16
 else if(op===20){r[k]=d.readInt32LE(pc);pc+=4}
@@ -31,7 +33,7 @@ function fl(v){return new Float32Array(new Int32Array([v]).buffer)[0]}
 switch(name){
 case 'getInstance': res=c.includes('Calendar')?new Date(now):{};break
 case 'get':res=({1:o.getFullYear(),2:o.getMonth(),5:o.getDate(),7:o.getDay()+1})[p];break
-case 'set':if(o instanceof Date&&p===5)o.setDate(q);break
+case 'set':if(o instanceof Date){if(p===5)o.setDate(q)}else o.rect=[fl(p)+pos[0],fl(q)+pos[1],fl(s)+pos[0],fl(t)+pos[1]];break
 case 'getActualMaximum':res=new Date(o.getFullYear(),o.getMonth()+1,0).getDate();break
 case 'getString':res=vals[p]||q;break
 case 'valueOf':res=String(o);break
@@ -39,17 +41,22 @@ case 'concat':res=o.concat(p);break
 case 'charAt':res=o.charCodeAt(p);break
 case 'createBitmap':res=[o,p];break
 case 'setColor':o.color=p>>>0;break
-case 'drawText':log.push([p,fl(q)+pos[0],fl(s)+pos[1],t.color]);break
-case 'drawCircle':log.push(['circle',...pos,fl(s),t.color]);break
+case 'clipRect':ops.push(['corner',fl(p)+pos[0],fl(q)+pos[1],fl(s)+pos[0],fl(t)+pos[1]]);break;case 'setStrokeWidth':case 'setStyle':break;case 'parseInt':res=Number(o);assert(Number.isInteger(res));break
+case 'setTextSize':o.size=fl(p);break
+case 'drawRoundRect':ops.push(['rect',...p.rect,fl(q),t.color]);break
+case 'addRoundRect':o.clip=[...p.rect,fl(q)];break
+case 'clipPath':ops.push(['clip',...p.clip]);break
+case 'drawText':ops.push(['text',p,fl(q)+pos[0],fl(s)+pos[1],t.size,t.color]);log.push([p,fl(q)+pos[0],fl(s)+pos[1],t.color]);break
+case 'drawCircle':ops.push(['circle',fl(p)+pos[0],fl(q)+pos[1],fl(s),t.color]);log.push(['circle',fl(p)+pos[0],fl(q)+pos[1],fl(s),t.color]);break
 case 'translate':pos=[fl(p),fl(q)];break
 case 'restore':pos=[0,0];break
-case 'cell':case 'cellDark':case 'systemMode':case 'renderLight':case 'renderDark':res=invoke(name,arr);break
+case 'cornerDark':case 'cornerLight':case 'cellLight':case 'frameLight':case 'frameDark':case 'tint':case 'todayLight':case 'todayDark':case 'cellDark':case 'systemMode':case 'renderLight':case 'renderDark':res=invoke(name,arr);break
 case 'equals':res=Number(o===p);break
 case 'getResources':case 'getConfiguration':res={uiMode:vals.night?0x21:0x11};break
 case '<init>':if(c.includes('ComponentName'))o.day=+q.split('.Date')[1];break
 case 'getComponentEnabledSetting':res=active[p.day]||0;break
 case 'setComponentEnabledSetting':active[p.day]=q;break
-case 'add':case 'getSystemService':case 'getTimeInMillis':case 'getBroadcast':case 'widgets':case 'getPackageManager':case 'setTextAlign':case 'setFakeBoldText':case 'drawRoundRect':case 'setTextSize':case 'getSharedPreferences':case 'save':break
+case 'add':case 'getSystemService':case 'getTimeInMillis':case 'getBroadcast':case 'widgets':case 'getPackageManager':case 'setTextAlign':case 'setFakeBoldText':case 'getSharedPreferences':case 'save':break
 default:throw Error(name)
 }
 }
@@ -57,25 +64,38 @@ else throw Error('op '+op+' at '+start)
 }
 throw Error('loop')
 }
+const fs=require('fs')
+let cases=0,n=0,sizes=new Set()
 for(let opt of ['auto','dark','light'])for(let night of [true,false]){
 vals.night=night;vals.wc_appearance=opt;let isDark=opt==='dark'||(opt==='auto'&&night)
-let cnt=0,six=0
 for(let year=2024;year<=2032;year++)for(let m=0;m<12;m++){
 let count=new Date(year,m+1,0).getDate(),day=m===11?19:count
-now=new Date(year,m,day);log=[]
-assert.deepEqual(invoke('render',[{},0]),[700,670]);let digits=log.filter(x=>/^\d+$/.test(x[0]))
-assert.equal(digits.length,count);let row=0
+now=new Date(year,m,day);log=[];ops=[]
+let records='0'+Array.from({length:31},(_,i)=>'11220000333000'[i%14]).join('')
+if(year===2026&&m===11) records=records.slice(0,19)+'2'+records.slice(20);vals['wc_'+year+'_'+m]=records
+assert.deepEqual(invoke('render',[{},0]),[700,700])
+let digits=log.filter(x=>/^\d+$/.test(x[0]))
+assert.equal(digits.length,count)
+let start=(new Date(year,m,1).getDay()+6)%7,rows=Math.ceil((start+count)/7),step=480/rows
+sizes.add(rows)
 for(let i=0;i<count;i++){
-let [n,x,y,color]=digits[i],col=(new Date(year,m,i+1).getDay()+6)%7
-if(i&&col===0)row++
-assert.equal(x,62+col*96);assert.equal(y,168+row*80);assert.equal(n,''+(i+1));cnt++}
-if(row===5)six++
-let rings=log.filter(x=>x[0]==='circle'&&x[3]===39)
-assert.equal(rings.length,1);assert.equal(rings[0][1],digits[day-1][1]);assert.equal(rings[0][2]+11,digits[day-1][2])
-if(year===2026&&m===11){assert.deepEqual(log.filter(x=>x[0]==='circle'&&x[3]===30).map(x=>x[4]),isDark?[0xff226d4a,0xff4056ac,0xff006e7a]:[0xff197246,0xff3449ab,0xff087b87]);console.log('December',log[0],digits[18],rings)}
-log=[];assert.deepEqual(invoke('render',[{},1]),[192,192]);assert.equal(log[1][0],String(day))
-invoke('refresh',[{}]);assert.deepEqual(Object.keys(active).filter(k=>active[k]===1),[String(day)])
+ let [num,x,y,color]=digits[i],col=(start+i)%7,row=Math.floor((start+i)/7)
+ assert.equal(x,62+96*col);assert.equal(y,145+step*(row+.5)-(i+1===day?1:0));assert.equal(num,String(i+1))
+ let badge=log.find(v=>v[1]===x&&v[2]===y+29+(i+1===day?1:0))
+ assert.equal(badge?.[0],[undefined,'День','Ніч','Відп.'][Number(records[i+1])])
+ assert(ops.some(v=>v[0]==='rect'&&v[1]===x-47&&v[2]===y-step/2+(i+1===day?1:0)&&v[3]===x+47&&v[4]===y+step/2-2+(i+1===day?1:0)))
+ assert(y+36<624);n++
 }
-console.log('DEX simulation passed',cnt,'dates',six,'six-week layouts')
+let today=log.filter(x=>x[0]==='circle'&&x[3]===21)
+assert.equal(today.length,1);assert.equal(today[0][1],digits[day-1][1]);assert.equal(today[0][2]+11,digits[day-1][2])
+assert.equal(ops[0][6],isDark?0xff141318:0xfff4eff4)
+assert.equal(ops[1][6],0xff6750a4)
 
-}
+log=[];ops=[];assert.deepEqual(invoke('render',[{},1]),[192,192]);assert.equal(log[1][0],String(day))
+invoke('refresh',[{}]);assert.deepEqual(Object.keys(active).filter(k=>active[k]===1),[String(day)])
+cases++
+}}
+vals.wc_primary=String(0xff236478|0);ops=[];log=[];invoke('render',[{},0]);assert.equal(ops[1][6],0xff236478)
+assert.equal(ops.find(a=>a[0]==='circle')[4],0xff236478)
+console.log('verified',cases,'monthly grids,',n,'dates. Row counts:',Array.from(sizes),'custom accent OK')
+
