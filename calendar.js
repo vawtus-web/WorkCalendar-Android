@@ -24,16 +24,27 @@ v(View,'getContext',C,[],[7],2);
 str(0,'wc_system');v(S,'equals',Z,[O],[0,9],1);zero(1,'store')
 use('systemMode',S,[C],[2],0);v(Prompt,'confirm',V,[S],[11,0]);val(0,1);emit(15)
 label('store');prefs(0,1,2)
+// Keep launcher choice on this phone, independent of exported shifts and themes.
+str(1,'wc_read_icon');v(S,'equals',Z,[O],[1,9],1);zero(1,'write')
+str(1,'wc_icon_mode');str(3,'dynamic');it(Prefs,'getString',S,[S,S],[0,1,3],0)
+v(Prompt,'confirm',V,[S],[11,0]);val(0,1);emit(15)
+label('write')
 it(Prefs,'edit',Ed,[],[0],0);it(Ed,'putString',Ed,[S,S],[0,9,10],0);it(Ed,'apply',V,[],[0])
-str(1,'wc_refresh');v(S,'equals',Z,[O],[1,9],1);zero(1,'end');use('widgets',V,[C],[2])
+str(1,'wc_icon_mode');v(S,'equals',Z,[O],[1,9],1);zero(1,'checkWidgets')
+use('refresh',V,[C],[2])
+label('checkWidgets');str(1,'wc_refresh');v(S,'equals',Z,[O],[1,9],1);zero(1,'end');use('widgets',V,[C],[2])
 label('end');str(0,'ok');v(Prompt,'confirm',V,[S],[11,0]);val(0,1);emit(15)
 })
 
 for(let c of [month,tile,clock])fn(c,'onReceive',V,[C,In],1,3,({use,ret})=>{use('refresh',V,[C],[1]);ret()})
-fn(main,'refresh',V,[C],9,16,({ref,use,v,t,init,str,val,add,branch,go,zero,label,ret})=>{
+fn(main,'refresh',V,[C],9,16,({ref,use,v,t,init,str,val,add,branch,go,zero,label,ret,prefs,it})=>{
 t(Cal,'getInstance',Cal,[],[],0);val(1,5);v(Cal,'get',I,[I],[0,1],2)
-v(C,'getPackageManager',PM,[],[15],3)
-val(4,1);val(5,2);val(6,32);str(7,pkg+'.Date')
+// Date32 is the permanent shortcut. Keep the actual Calendar for alarms and widgets.
+prefs(3,4,15);str(4,'wc_icon_mode');str(5,'dynamic')
+it(Prefs,'getString',S,[S,S],[3,4,5],3);str(4,'static')
+v(S,'equals',Z,[O],[4,3],3);zero(3,'launcherReady');val(2,32)
+label('launcherReady');v(C,'getPackageManager',PM,[],[15],3)
+val(4,1);val(5,2);val(6,33);str(7,pkg+'.Date')
 t(S,'valueOf',S,[I],[2],8);v(S,'concat',S,[S],[7,8],8);init(9,Comp,[C,S],[15,8])
 v(PM,'getComponentEnabledSetting',I,[Comp],[3,9],10);branch(50,10,4,'ready')
 v(PM,'setComponentEnabledSetting',V,[Comp,I,I],[3,9,4,4]);label('ready')

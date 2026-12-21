@@ -1,4 +1,5 @@
 const {d,meth,ss,ms,h,u,vals}=require('./verify'),assert=require('assert/strict')
+let changes=0,updates=0,answer
 let ops=[],now,log=[],pos=[0,0],active={1:1}
 function invoke(n,args){
 let loc=meth[n],r=Array(h(d,loc)-args.length).fill(null).concat(args),pc=loc+16,res,limit=10000
@@ -55,8 +56,15 @@ case 'equals':res=Number(o===p);break
 case 'getResources':case 'getConfiguration':res={uiMode:vals.night?0x21:0x11};break
 case '<init>':if(c.includes('ComponentName'))o.day=+q.split('.Date')[1];break
 case 'getComponentEnabledSetting':res=active[p.day]||0;break
-case 'setComponentEnabledSetting':active[p.day]=q;break
-case 'add':case 'getSystemService':case 'getTimeInMillis':case 'getBroadcast':case 'widgets':case 'getPackageManager':case 'setTextAlign':case 'setFakeBoldText':case 'getSharedPreferences':case 'save':break
+case 'setComponentEnabledSetting':changes++;active[p.day]=q;break
+case 'startsWith':res=Number(o.startsWith(p));break
+case 'getContext':case 'edit':res={};break
+case 'putString':vals[p]=q;res=o;break
+case 'apply':break
+case 'confirm':answer=p;break
+case 'refresh':invoke(name,arr);break
+case 'widgets':updates++;break
+case 'add':case 'getSystemService':case 'getTimeInMillis':case 'getBroadcast':case 'getPackageManager':case 'setTextAlign':case 'setFakeBoldText':case 'getSharedPreferences':case 'save':break
 default:throw Error(name)
 }
 }
@@ -105,3 +113,41 @@ vals.wc_primary=String(0xff236478|0);ops=[];log=[];invoke('render',[{},0]);asser
 assert.equal(ops.find(a=>a[0]==='circle')[4],0xff236478)
 console.log('verified',cases,'monthly grids,',n,'dates. Row counts:',Array.from(sizes),'custom accent OK')
 
+
+// Exercise the settings UI through the actual WebChromeClient DEX bridge.
+const {ctx}=require('./verify')
+const buttons=['dynamic','static'].map(icon=>({dataset:{icon},setAttribute(k,v){this[k]=v}}))
+ctx.document={querySelectorAll:()=>buttons,getElementById:()=>({})}
+ctx.window.prompt=(key,value)=>{
+ answer=null
+ assert.equal(invoke('onJsPrompt',[{},{},'file:///android_asset/Shift.html',key,value,{}]),1)
+ return answer
+}
+function only(id){assert.deepEqual(Object.keys(active).filter(k=>active[k]===1),[String(id)])}
+function select(mode,id){
+ ctx.selectIcon(mode)
+ assert.equal(ctx.window.prompt('wc_read_icon',''),mode)
+ assert.equal(buttons.find(b=>b['aria-pressed']==='true').dataset.icon,mode)
+ only(id)
+}
+assert.equal(ctx.window.prompt('wc_read_icon',''),'dynamic')
+now=new Date(2026,11,31,23,59)
+invoke('refresh',[{}]);only(31)
+select('static',32)
+const pinned=changes
+select('static',32)
+for(const date of [new Date(2027,0,1),new Date(2027,0,2),new Date(2028,1,29),new Date(2028,2,1)]){
+ now=date
+ const before=updates
+ invoke('onReceive',[{},{},{}]);only(32)
+ assert.equal(updates,before+1)
+ assert.equal(changes,pinned)
+ log=[];ops=[];invoke('render',[{},1]);assert.equal(log[1][0],String(now.getDate()))
+ log=[];ops=[];invoke('render',[{},0])
+ const digit=log.find(a=>a[0]===String(now.getDate()))
+ assert(log.some(a=>a[0]==='circle'&&a[1]===digit[1]&&a[2]+11===digit[2]))
+}
+select('dynamic',1)
+now=new Date(2028,2,2);invoke('refresh',[{}]);only(2)
+active={};select('static',32);assert.equal(active[1],2)
+console.log('Static icon stable across midnight, year and leap day. Both widgets update. Dynamic mode restored.')

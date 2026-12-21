@@ -448,6 +448,7 @@ body.appearance-dark {
 .appearance-dark .day-cell.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .appearance-dark .shift-option:not(.selected),#iosDialog button{color:var(--text)}
 #iosDialog button{border:0;border-radius:14px;background:var(--surface-variant)}
+.icon-note{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
 .theme-pick{display:flex;padding:4px;background:var(--surface-variant);border-radius:16px}
 .theme-pick button{flex:1;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:650;padding:12px 0;border-radius:13px}
 .theme-pick button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
@@ -588,6 +589,14 @@ body.appearance-dark {
 <button data-mode="dark" onclick="selectAppearance('dark')">Темний</button>
 <button data-mode="auto" onclick="selectAppearance('auto')">Авто</button>
 </div></div>
+    <div class="setting-row">
+      <label id="iconLabel">Іконка застосунку</label>
+      <div class="theme-pick" role="group" aria-labelledby="iconLabel" aria-describedby="iconNote">
+        <button data-icon="dynamic" onclick="selectIcon('dynamic')">Динамічна</button>
+        <button data-icon="static" onclick="selectIcon('static')">Статична</button>
+      </div>
+      <p class="icon-note" id="iconNote" aria-live="polite"></p>
+    </div>
     <div class="setting-row">
       <label for="themeRInput">Колір теми (RGB)</label>
       <div class="rgb-grid">
@@ -839,6 +848,20 @@ function systemDark(){
         if(answer==='dark'||answer==='light')return answer==='dark';
     }
     return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function showIconMode(value){
+    var mode=value==='static'?'static':'dynamic';
+    document.querySelectorAll('[data-icon]').forEach(function(button){
+        button.setAttribute('aria-pressed',String(button.dataset.icon===mode));
+    });
+    document.getElementById('iconNote').textContent=mode==='static'
+        ? 'Іконка залишається без числа. Якщо ярлик зник після перемикання, додайте його ще раз. Поточну дату показує віджет «Дата» 1×1.'
+        : 'Іконка показує число місяця. Якщо ярлик зникає опівночі, як на Xperia Home, виберіть «Статична».';
+}
+function selectIcon(mode){
+    if(mode!=='static' && mode!=='dynamic')return;
+    if(window.prompt('wc_read_icon','')!==mode)window.prompt('wc_icon_mode',mode);
+    showIconMode(window.prompt('wc_read_icon',''));
 }
 function selectAppearance(mode){
     settings.appearance=mode;
@@ -1419,6 +1442,7 @@ applyLanguage();
 renderCalendar();
 syncAndroidSettings();
 restoreWidgets();
+showIconMode(window.prompt('wc_read_icon',''));
 setupAppearance();setupCalculator();var previousDate=new Date();
 function checkDay(){
     var next=new Date();

@@ -15,14 +15,21 @@ for(let p=cd;p<apk.length-22;){assert.equal(u(apk,p),0x2014b50);let n=h(apk,p+28
 assert.equal(u(apk,o),0x4034b50);let b=o+30+h(apk,o+26)+h(apk,o+28);assert.equal(b%4,0);let data=apk.subarray(b,b+u(apk,p+20));if(h(apk,p+10))data=z.inflateRawSync(data);assert.equal(z.crc32(data),u(apk,p+16));files[name]=data;p+=46+n+h(apk,p+30)+h(apk,p+32)}
 console.log('APK v2 signature, content digest, alignment, ZIP CRC passed:',Object.keys(files).length)
 function pool(b,o){return Array.from({length:u(b,o+8)},(_,k)=>{let i=o+u(b,o+20)+u(b,o+28+4*k);return b.toString('utf16le',i+2,i+2+h(b,i)*2)})}
-let res=files['resources.arsc'],paths=pool(res,12);assert.equal(paths.length,34);paths.forEach(n=>assert(files[n]))
+let res=files['resources.arsc'],paths=pool(res,12);assert.equal(paths.length,35);paths.forEach(n=>assert(files[n]))
 let p=12+u(res,16);assert.equal(u(res,p+8),127);let count=0
-for(let j=p+h(res,p+2);j<res.length;j+=u(res,j+4)){assert(u(res,j+4)>0);if(h(res,j)===513)for(let i=0;i<u(res,j+12);i++){let d=j+u(res,j+16)+u(res,j+h(res,j+2)+i*4);assert.equal(u(res,d+4),count);if(count<34)assert.equal(u(res,d+12),count);count++}}
-assert.equal(count,35)
+for(let j=p+h(res,p+2);j<res.length;j+=u(res,j+4)){assert(u(res,j+4)>0);if(h(res,j)===513)for(let i=0;i<u(res,j+12);i++){let d=j+u(res,j+16)+u(res,j+h(res,j+2)+i*4);assert.equal(u(res,d+4),count);if(count<35)assert.equal(u(res,d+12),count);count++}}
+assert.equal(count,36)
 for(let [name,b] of Object.entries(files).filter(([k])=>k.endsWith('.xml'))){
 assert.equal(u(b,4),b.length);let s=pool(b,8),stack=[],tags=[]
 for(let j=8;j<b.length;j+=u(b,j+4)){assert(u(b,j+4)>0);if(h(b,j)===258){let tag=s[u(b,j+20)],a={};stack.push(tag);for(let i=0;i<h(b,j+28);i++){let k=j+36+20*i;a[s[u(b,k+4)]]=b[k+15]===3?s[u(b,k+16)]:u(b,k+16)}tags.push({tag,a})}if(h(b,j)===259)assert.equal(stack.pop(),s[u(b,j+20)])}
-assert(!stack.length);if(name==='AndroidManifest.xml'){let al=tags.filter(t=>t.tag==='activity-alias');assert.equal(al.length,31);assert.equal(al.filter(t=>t.a.enabled).length,1);assert.equal(tags.filter(t=>t.tag==='receiver').length,3);assert.equal(tags[0].a.package,'ua.shift.workcalendar');console.log('Manifest parsed',tags.length,'tags and',al.length,'icons')}else console.log(name,tags[0])}
+assert(!stack.length);if(name==='AndroidManifest.xml'){let al=tags.filter(t=>t.tag==='activity-alias');assert.equal(al.length,32)
+assert.equal(tags[0].a.versionCode,5);assert.equal(tags[0].a.versionName,'1.4')
+al.forEach(({a},i)=>{
+ assert.equal(a.name,'.Date'+(i+1));assert.equal(a.targetActivity,'.Main')
+ assert.equal(a.icon,0x7f010000+i);assert.equal(!!a.enabled,i===0)
+ assert.equal(paths[i],'res/drawable/'+(i===31?'calendar':'day'+(i+1))+'.png')
+})
+assert.equal(al.filter(t=>t.a.enabled).length,1);assert.equal(tags.filter(t=>t.tag==='receiver').length,3);assert.equal(tags[0].a.package,'ua.shift.workcalendar');console.log('Manifest parsed',tags.length,'tags and',al.length,'icons')}else console.log(name,tags[0])}
 const src=files['assets/Shift.html'].toString().split('<script>')[1].split('</script>')[0]
 let vals={},cache={},ctx={NodeList:Array,localStorage:{getItem:k=>cache[k],setItem:(k,v)=>cache[k]=v},window:{prompt:(k,v)=>vals[k]=v}}
 vm.createContext(ctx);vm.runInContext(src.slice(0,src.lastIndexOf('\nloadSettings();')),ctx)
